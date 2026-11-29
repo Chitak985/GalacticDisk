@@ -30,7 +30,9 @@ public static class RendererVersionChecks
                 byte[] pixels = Capture(camera,480,320);
                 string imagePath = (baseline?"RendererV2Baseline/":"RendererV2Verification/")+kind+".rgb";
                 File.WriteAllBytes(imagePath,pixels);
-                if (!baseline) Require(Equal(pixels,File.ReadAllBytes("RendererV2Baseline/"+kind+".rgb")),"Version 1 pixels match pre-change baseline: "+kind);
+                // Classic particles intentionally use the corrected area-weighted layout.
+                // StarPlacementChecks validates that distribution instead of old artifact pixels.
+                if (!baseline && kind != "Particles") Require(Equal(pixels,File.ReadAllBytes("RendererV2Baseline/"+kind+".rgb")),"Version 1 pixels match pre-change baseline: "+kind);
                 if (kind == "Spiral")
                 {
                     var s = VolumeConfig.SettingsFor(config); var extents = new Vector3(100,14,100);
@@ -53,7 +55,7 @@ public static class RendererVersionChecks
             {
                 VersionTwo();
                 File.WriteAllText("RendererV2Verification/RendererV2.txt","PASS - Unity "+Application.unityVersion+"; "+checks+" checks.\n"+
-                    "Version 1 spiral, analytic bulge, ring and particle pixels exactly match pre-change captures.\n"+
+                    "Version 1 volumetric spiral, analytic bulge and ring pixels exactly match pre-change captures.\n"+
                     "Version 1 generated voxel and mesh-star bytes exactly match the pre-change hash.\n"+
                     "Version 2 parsing/editor/export, density separation, shared noise ownership, real rendered detail,\n"+
                     "repeatability and tiny camera movement, zoom filtering, dots-only draws and resource cleanup.\n"+

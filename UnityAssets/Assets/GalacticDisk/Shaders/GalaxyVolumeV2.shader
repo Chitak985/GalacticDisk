@@ -115,9 +115,11 @@ Shader "GalacticDisk/VolumeV2"
                 [unroll] for(int z=0;z<2;z++)
                 {
                     float2 cell=baseCell+float2(x,z), random=grainHash(cell);
-                    float2 offset=q-(cell+0.15+random*0.7);
+                    float2 offset=q-(cell+random);
+                    // Luminosity must not select the same position within every cell.
+                    float brightness=grainHash(cell+float2(71.63,19.17)).x;
                     float distance=max(0.0,(c*offset.x*offset.x-2.0*b*offset.x*offset.y+a*offset.y*offset.y)/determinant);
-                    sum+=exp(-distance)*min(1.0,0.012/sqrt(determinant))*pow(random.x,6.0);
+                    sum+=exp(-distance)*min(1.0,0.012/sqrt(determinant))*pow(brightness,6.0);
                 }
                 return sum;
             }
@@ -269,7 +271,8 @@ Shader "GalacticDisk/VolumeV2"
                 if (_GrainStrength > 0)
                 {
                     // Stable grain in galaxy coordinates. Fade inside the disk,
-                    // at grazing angles and when cells become smaller than pixels.
+                    // at grazing angles and outside the unresolved-light scale.
+                    // Close views use the real 3D stars, without a sheet of grain dots.
                     float safeY=(rayGalaxy.y<0?-1.0:1.0)*max(0.03,abs(rayGalaxy.y));
                     float planeT=-originGalaxy.y/safeY;
                     float2 plane=(originGalaxy+rayGalaxy*planeT).xz/_GalaxyRadius;
@@ -277,6 +280,7 @@ Shader "GalacticDisk/VolumeV2"
                     float2 dx=ddx(q), dy=ddy(q);
                     float pixel=max(length(dx),length(dy));
                     float visible=smoothstep(0.03,0.2,abs(rayGalaxy.y))*(1.0-smoothstep(0.8,2.5,pixel));
+                    visible*=smoothstep(0.35,0.85,pixel);
                     visible*=smoothstep(1.0,2.0,abs(_GalaxyCameraPosition.y)/max(0.001,_DiskThickness*0.22));
                     visible*=step(0.0,planeT);
                     if(visible > 0.0001)

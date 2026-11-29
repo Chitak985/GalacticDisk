@@ -469,17 +469,13 @@ namespace GalacticDisk
         public static Vector3 GenerateBulgeStar(GalaxyConfig c)
             => new Vector3(Gaussian(c.bulgeScaleX), Gaussian(c.bulgeScaleY), Gaussian(c.bulgeScaleZ));
 
+        private static readonly Func<float> NextDiskRandom = () => UnityEngine.Random.value;
         /// <summary> Generate a disk star's position </summary>
         public static Vector3 GenerateDiskStar(GalaxyConfig c, out bool isInterarm)
         {
             isInterarm = false;
 
-            float r;
-            while (true)
-            {
-                r = -(c.galaxyRadius * c.diskScaleLengthFraction) * Mathf.Log(1f - UnityEngine.Random.value);
-                if (r <= c.galaxyRadius) break;
-            }
+            float r = StarDistribution.DiskRadius(c.galaxyRadius, c.diskScaleLengthFraction, NextDiskRandom);
 
             float angle;
             if (c.armCount <= 0 || UnityEngine.Random.value < c.interarmFraction)
@@ -499,8 +495,6 @@ namespace GalacticDisk
                 armOffset = Mathf.Clamp(armOffset, -c.armWidth, c.armWidth);
                 angle += armOffset;
             }
-
-            r += UnityEngine.Random.Range(-2f, 2f);
 
             float x = Mathf.Cos(angle) * r;
             float z = Mathf.Sin(angle) * r;

@@ -29,6 +29,8 @@ namespace GalacticDisk
             GalaxyStar[] particles = new GalaxyStar[settings.starCount];
             float scaleLength = settings.galaxyRadius * settings.diskScaleLengthFraction;
             float truncatedCdf = 1f - Mathf.Exp(-settings.galaxyRadius / scaleLength);
+            bool areaWeighted = settings.rendererVersion == 2 && !settings.isRing;
+            System.Func<float> nextRadius = areaWeighted ? (System.Func<float>)(() => Next(random)) : null;
 
             // Generate the star particles
             for (int i = 0; i < particles.Length; i++)
@@ -60,9 +62,10 @@ namespace GalacticDisk
                 }
                 else
                 {  // Normal star particle
-                    // Inverse CDF of a truncated exponential
+                    // Preserve the legacy/ring layout; V2 samples surface density by area.
                     float r = settings.isRing ? settings.innerRingRadius - scaleLength * Mathf.Log(1f - Next(random) *
                         (1f - Mathf.Exp(-(settings.galaxyRadius - settings.innerRingRadius) / scaleLength))) :
+                        areaWeighted ? StarDistribution.DiskRadius(settings.galaxyRadius, settings.diskScaleLengthFraction, nextRadius) :
                         -scaleLength * Mathf.Log(1f - Next(random) * truncatedCdf);
                     // Make particle part of an arm if there are any and its not interarm
                     arm = settings.armCount > 0 && Next(random) >= settings.interarmFraction;
@@ -86,7 +89,7 @@ namespace GalacticDisk
                     // Use the inner radius if generating a ring
                     if (settings.isRing)
                         r = Mathf.Clamp(r, settings.innerRingRadius, settings.galaxyRadius);
-                    else
+                    else if (!areaWeighted)
                         r = Mathf.Clamp(r + (Next(random) - 0.5f) * settings.galaxyRadius * 0.012f, 0f, settings.galaxyRadius);
                     
                     position = new Vector3(

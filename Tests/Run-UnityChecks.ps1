@@ -23,6 +23,7 @@ param(
     [switch]$RotationInheritance,
     [switch]$MainMenu,
     [switch]$RendererV2,
+    [switch]$StarPlacement,
     [string]$LegacyBaselinePath,
     [string]$SingularityShaderBundle,
     [string]$DefinitionsRoot,
@@ -31,6 +32,7 @@ param(
 $ErrorActionPreference = 'Stop'
 if (([int]$PlayMode.IsPresent + [int]$Scale.IsPresent + [int]$CameraFrames.IsPresent + [int]$Rings.IsPresent + [int]$RingPlayMode.IsPresent + [int]$Editor.IsPresent + [int]$Distribution.IsPresent + [int]$Particles.IsPresent + [int]$ParticlePlayMode.IsPresent + [int]$Opacity.IsPresent + [int]$Ordering.IsPresent + [int]$Performance.IsPresent + [int]$AnalyticBulges.IsPresent + [int]$DefinitionBenchmark.IsPresent + [int]$SceneCache.IsPresent + [int]$Distant.IsPresent + [int]$MapRendering.IsPresent + [int]$Singularity.IsPresent + [int]$MissingBody.IsPresent + [int]$RotationInheritance.IsPresent) -gt 1) { throw 'Run each check mode separately.' }
 $repoRoot = Split-Path $PSScriptRoot -Parent
+if ($StarPlacement -and ($PlayMode -or $Scale -or $CameraFrames -or $Rings -or $RingPlayMode -or $Editor -or $Distribution -or $Particles -or $ParticlePlayMode -or $Opacity -or $Ordering -or $Performance -or $AnalyticBulges -or $DefinitionBenchmark -or $SceneCache -or $Distant -or $MapRendering -or $Singularity -or $MissingBody -or $RotationInheritance -or $MainMenu -or $RendererV2)) { throw 'Run each check mode separately.' }
 if ($RendererV2 -and ($PlayMode -or $Scale -or $CameraFrames -or $Rings -or $RingPlayMode -or $Editor -or $Distribution -or $Particles -or $ParticlePlayMode -or $Opacity -or $Ordering -or $Performance -or $AnalyticBulges -or $DefinitionBenchmark -or $SceneCache -or $Distant -or $MapRendering -or $Singularity -or $MissingBody -or $RotationInheritance -or $MainMenu)) { throw 'Run each check mode separately.' }
 if ($MainMenu -and ($PlayMode -or $Scale -or $CameraFrames -or $Rings -or $RingPlayMode -or $Editor -or $Distribution -or $Particles -or $ParticlePlayMode -or $Opacity -or $Ordering -or $Performance -or $AnalyticBulges -or $DefinitionBenchmark -or $SceneCache -or $Distant -or $MapRendering -or $Singularity -or $MissingBody -or $RotationInheritance)) { throw 'Run each check mode separately.' }
 if (Test-Path -LiteralPath $HarnessPath) { throw 'Choose a new, empty harness directory.' }
@@ -50,6 +52,7 @@ Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'EditorChecks.cs') -Destination 
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'MainMenuChecks.cs') -Destination (Join-Path $HarnessPath 'Assets\Checks')
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'RendererVersionChecks.cs') -Destination (Join-Path $HarnessPath 'Assets\Checks')
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'V2PerformanceChecks.cs') -Destination (Join-Path $HarnessPath 'Assets\Checks')
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'StarPlacementChecks.cs') -Destination (Join-Path $HarnessPath 'Assets\Checks')
 if ($RendererV2) {
     if (-not $LegacyBaselinePath -or -not (Test-Path -LiteralPath (Join-Path $LegacyBaselinePath 'DensityAndStars.txt'))) { throw 'Specify -LegacyBaselinePath containing captures from RendererVersionChecks.Baseline.' }
     Copy-Item -LiteralPath $LegacyBaselinePath -Destination (Join-Path $HarnessPath 'RendererV2Baseline') -Recurse
@@ -81,6 +84,7 @@ $logPath = Join-Path $HarnessPath 'unity-checks.log'
 $entry = if ($RotationInheritance) { 'RotationInheritanceChecks.Run' } elseif ($MissingBody) { 'MissingBodyChecks.Run' } elseif ($Singularity) { 'SingularityCompatibilityChecks.Run' } elseif ($MapRendering) { 'MapRenderingChecks.Run' } elseif ($Distant) { 'DistantGalaxyChecks.Run' } elseif ($SceneCache) { 'SceneCacheChecks.Begin' } elseif ($AnalyticBulges) { 'AnalyticBulgeChecks.Run' } elseif ($DefinitionBenchmark) { 'DefinitionBenchmarkChecks.Run' } elseif ($Performance) { 'PerformanceChecks.Run' } elseif ($Ordering) { 'OrderingChecks.Run' } elseif ($Opacity) { 'OpacityChecks.Run' } elseif ($Distribution) { 'DistributionChecks.Run' } elseif ($Particles) { 'ParticleRenderingChecks.Run' } elseif ($ParticlePlayMode) { 'ParticlePlayModeChecks.Begin' } elseif ($Editor) { 'EditorChecks.Run' } elseif ($PlayMode) { 'PlayModeChecks.Begin' } elseif ($RingPlayMode) { 'PlayModeChecks.BeginRing' } elseif ($Rings) { 'RingChecks.Run' } elseif ($Scale) { 'ScaleChecks.Diagnose' } elseif ($CameraFrames) { 'CameraFrameChecks.Run' } else { 'IntegrationChecks.Run' }
 if ($MainMenu) { $entry = 'MainMenuChecks.Begin' }
 if ($RendererV2) { $entry = 'RendererVersionChecks.Run' }
+if ($StarPlacement) { $entry = 'StarPlacementChecks.Run' }
 $arguments = @('-batchmode','-projectPath',('"' + $HarnessPath + '"'),'-executeMethod',$entry,'-force-d3d11','-logFile',('"' + $logPath + '"'))
 if (-not ($PlayMode -or $RingPlayMode -or $ParticlePlayMode -or $SceneCache -or $MainMenu)) { $arguments += '-quit' }
 $unityProcess = Start-Process -FilePath $UnityEditor -ArgumentList $arguments -WindowStyle Hidden -PassThru

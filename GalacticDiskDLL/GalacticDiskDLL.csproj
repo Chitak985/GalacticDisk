@@ -94,6 +94,7 @@
     <Compile Include="GalaxyCloudField.cs" />
     <Compile Include="GalaxyCloudCache.cs" />
     <Compile Include="GalaxyStarGenerator.cs" />
+    <Compile Include="StarDistribution.cs" />
     <Compile Include="VolumeConfig.cs" />
     <Compile Include="RingConfig.cs" />
     <Compile Include="ConfigEditor.cs" />
