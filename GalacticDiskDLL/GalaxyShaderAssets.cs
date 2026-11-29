@@ -32,7 +32,15 @@ namespace GalacticDisk
         }
         internal static Shader LoadVolumeV2()
         {
-            if (volumeV2 == null) volumeV2 = LoadShaders(new[] { "galaxyvolumev2" })[0];
+            if (volumeV2 == null)
+            {
+                // Keep V2 shader bindings matched to this DLL even if an older external bundle remains installed.
+                var assembly=typeof(GalaxyShaderAssets).Assembly;
+                string resource=ResourcePrefix+"galacticdisk-"+CurrentPlatform+".bundle";
+                volumeV2=assembly.GetManifestResourceInfo(resource)!=null ?
+                    LoadShaders(new[] {"galaxyvolumev2"},CurrentPlatform,null,null,assembly.GetManifestResourceStream)[0] :
+                    LoadShaders(new[] {"galaxyvolumev2"})[0];
+            }
             return volumeV2;
         }
 

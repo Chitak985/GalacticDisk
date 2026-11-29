@@ -29,6 +29,14 @@ public static class DistributionChecks
             var shaders = GalaxyShaderAssets.LoadShaders(names, "windows", Path.GetFullPath("DLLOnly/Plugins"),
                 Path.GetFullPath("NoGameData"), packaged.GetManifestResourceStream);
             foreach (Shader shader in shaders) Require(shader != null && shader.isSupported, "DLL-only installation loads supported shaders");
+            var versionProbe=new Material(shaders[5]);
+            Require(versionProbe.HasProperty("_StructureField"),"Production DLL embeds the optimized V2 shader interface");
+            UnityEngine.Object.DestroyImmediate(versionProbe);
+            var productionLoader=packaged.GetType("GalacticDisk.GalaxyShaderAssets").GetMethod("LoadVolumeV2",BindingFlags.Static|BindingFlags.NonPublic);
+            var productionShader=(Shader)productionLoader.Invoke(null,null);
+            var productionMaterial=new Material(productionShader);
+            Require(productionMaterial.HasProperty("_StructureField"),"Production V2 loader selects its matched embedded optimized shader");
+            UnityEngine.Object.DestroyImmediate(productionMaterial);
             string plugins = Path.GetFullPath("Relocated Mod/Plugins"), assets = Path.GetFullPath("Relocated Mod/Assets");
             Directory.CreateDirectory(plugins); Directory.CreateDirectory(assets);
             File.WriteAllBytes(Path.Combine(assets, filename), embedded);

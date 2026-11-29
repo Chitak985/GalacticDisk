@@ -4,6 +4,7 @@ Shader "GalacticDisk/VolumeV2"
     {
         _OpacityMultiplier ("Opacity multiplier", Float) = 1
         _CloudField ("Cloud density", 3D) = "" {}
+        _StructureField ("Cached light profiles", 2D) = "black" {}
         _DetailNoise ("Shared detail noise", 3D) = "" {}
         _DiffuseIntensity ("Diffuse disk intensity", Float) = 1
         _BulgeIntensity ("Bulge intensity", Float) = 1
@@ -38,7 +39,8 @@ Shader "GalacticDisk/VolumeV2"
             float _HighlightChance, _Intensity, _DustOpacity, _NoiseFrequency, _Seed;
             float _DiffuseIntensity, _BulgeIntensity, _ArmIntensity, _ArmVariation, _BranchStrength, _StructureSeed;
             float _FilamentStrength, _DustDetailFrequency, _GrainStrength, _GrainFrequency;
-            float4 _ArmPhaseA[12], _ArmPhaseB[12];
+            sampler2D _StructureField;
+            float _DiskSupportHeight;
             sampler3D _DetailNoise;
             float _LogarithmicArms, _ArmPitchAngle, _ArmStartRadius, _SecondaryArmStrength, _ArmIrregularity;
             float _BarFraction;
@@ -83,31 +85,6 @@ Shader "GalacticDisk/VolumeV2"
                 return abs(frac(angle * count / 6.2831853 + 0.5) - 0.5) * 6.2831853 / count;
             }
             float angularDistance(float a) { return abs(frac(a / 6.2831853 + 0.5) - 0.5) * 6.2831853; }
-            float variedArms(float r, float angle, float winding, float width)
-            {
-                float3 sn=sin(r*float3(11,27,53)), cs=cos(r*float3(11,27,53));
-                float sum=0;
-                [loop] for(int armIndex=0;armIndex<12;armIndex++)
-                {
-                    if(armIndex >= _ArmCount) break;
-                    float4 a=_ArmPhaseA[armIndex], b=_ArmPhaseB[armIndex];
-                    float variation=0.55*(sn.x*a.y+cs.x*a.x)+0.3*(sn.y*a.w+cs.y*a.z)+0.15*(sn.z*b.y+cs.z*b.x);
-                    float center=winding+armIndex*6.2831853/max(1.0,_ArmCount)+
-                        _ArmVariation*variation*smoothstep(_ArmStartRadius*0.6,0.8,r);
-                    float d=angularDistance(angle-center);
-                    float amplitude=lerp(1.0,_SecondaryArmStrength,frac(armIndex*0.5)*2.0);
-                    amplitude*=1.0+_ArmVariation*0.6*(sn.x*a.y+cs.x*a.x);
-                    sum+=exp(-0.5*d*d/(width*width))*amplitude;
-                    if(_BranchStrength > 0)
-                    {
-                        float branchCenter=center+b.w*0.45*smoothstep(b.z,0.95,r);
-                        float branchWeight=_BranchStrength*smoothstep(b.z,b.z+0.16,r)*(1.0-smoothstep(0.82,1.0,r));
-                        d=angularDistance(angle-branchCenter);
-                        sum+=branchWeight*amplitude*exp(-0.5*d*d/(width*width*0.6));
-                    }
-                }
-                return sum;
-            }
             float filament(float3 p, float footprint)
             {
                 float lod=log2(max(1.0,footprint*_DustDetailFrequency));
@@ -183,22 +160,13 @@ Shader "GalacticDisk/VolumeV2"
                 float rim = 1.0 - smoothstep(0.65, 1.0, r);
                 float height = max(_DiskThickness * 0.22, _GalaxyRadius * 0.00015);
                 float vertical = exp(-0.5 * p.y * p.y / (height * height));
-                float radial = exp(-r / _ScaleLength) * rim;
-                float winding = _LogarithmicArms > 0.5 ?
-                    log(max(r, _ArmStartRadius) / _ArmStartRadius) / tan(_ArmPitchAngle) * _ArmTightness :
-                    r * _ArmTightness * 6.2831853;
-                winding += _BarScale.w + _ArmIrregularity * (sin(r * 19.0) + 0.5 * sin(r * 47.0));
-                float phase = atan2(p.z, p.x) - winding;
-                float width = max(0.003, _ArmWidth * lerp(0.6, 0.05, _ArmConcentration));
-                float arm = variedArms(r,atan2(p.z,p.x),winding,width);
-                if (_LogarithmicArms > 0.5) arm *= smoothstep(_ArmStartRadius * 0.65, _ArmStartRadius * 1.1, r);
+                float4 profiles=tex2Dlod(_StructureField,float4(p.xz/(2.0*_Extents.xz)+0.5,0,0));
                 float armWeight = _ArmCount > 0.5 ? 1.0 - _InterarmFraction : 0.0;
                 float4 cloud = tex3Dlod(_CloudField, float4(p / (2.0 * _Extents) + 0.5, 0));
                 float n = cloud.a;
                 float structure = 0.65 + n * 0.6;
-                float disk = radial * vertical * (1.0 - _BulgeFraction);
-                float arms = disk * arm * armWeight * structure * 3.2;
-                float between = disk * (0.75 + (1.0 - armWeight) * 0.65) * lerp(0.92, 1.08, n) * 1.4;
+                float arms = profiles.r * vertical * structure;
+                float between = profiles.g * vertical * lerp(0.92, 1.08, n);
                 float3 scaled = p / max(_BulgeScale, float3(0.001, 0.001, 0.001));
                 float bulge = exp(-0.5 * dot(scaled, scaled)) * _BulgeFraction * (1.0 - _BarFraction) * 2.0;
                 float sn = sin(_BarScale.w), cs = cos(_BarScale.w);
@@ -212,11 +180,20 @@ Shader "GalacticDisk/VolumeV2"
                 emission += cloud.g * _NebulaColor.rgb * _NebulaColor.a * _NebulaIntensity * 12.0;
                 emission += cloud.b * _YoungStarColor.rgb * _YoungStarColor.a * _YoungStarIntensity * 6.0;
                 float dust = cloud.r * rim;
-                if (_FilamentStrength > 0) dust *= filament(p,footprint);
+                if (_FilamentStrength > 0 && dust > 0.001) dust *= filament(p,footprint);
                 emission += dust * _DustColor.rgb * _DustColor.a * _DustScattering * 2.0;
                 float3 dustTint = _DustColor.rgb / max(0.001, max(_DustColor.r, max(_DustColor.g, _DustColor.b)));
                 extinction = dust * _DustOpacity * _DustColor.a * (1.0 - dustTint * 0.55);
                 extinction += (bulge * _ColorBulge.a + arms * armColor.a + between * _ColorInterarm.a) * 0.15;
+            }
+            void supportInterval(float3 origin,float3 direction,float3 bounds,inout float first,inout float last)
+            {
+                float3 inverse=1.0/(lerp(-1.0,1.0,step(0.0,direction))*max(abs(direction),0.000001));
+                float3 a=(-bounds-origin)*inverse, b=(bounds-origin)*inverse;
+                float3 lo=min(a,b), hi=max(a,b);
+                float nearDistance=max(0.0,max(lo.x,max(lo.y,lo.z)));
+                float farDistance=min(hi.x,min(hi.y,hi.z));
+                if(farDistance>nearDistance) { first=min(first,nearDistance); last=max(last,farDistance); }
             }
             float4 frag(v2f i) : SV_Target
             {
@@ -249,7 +226,25 @@ Shader "GalacticDisk/VolumeV2"
                     farT = min(farT, dot(opaqueGalaxy / (2.0 * _Extents) - ro, rd));
                 if (farT <= nearT) return 0;
 
-                int steps = clamp(_Steps, 32, 256);
+                // Skip empty halo space and shorten rays leaving the thin disk from inside.
+                float distanceScale=length(rd*2.0*_Extents);
+                float first=1e20, last=-1e20;
+                if(_AnalyticBulge<0.5)
+                    supportInterval(originGalaxy,rayGalaxy,float3(_Extents.x,_DiskSupportHeight,_Extents.z),first,last);
+                if(_BulgeFraction*(1.0-_BarFraction)>0.000001)
+                    supportInterval(originGalaxy,rayGalaxy,max(_BulgeScale*4.0,0.001),first,last);
+                if(_BulgeFraction*_BarFraction>0.000001)
+                {
+                    float sn=sin(_BarScale.w), cs=cos(_BarScale.w);
+                    float3 barOrigin=float3(cs*originGalaxy.x+sn*originGalaxy.z,originGalaxy.y,-sn*originGalaxy.x+cs*originGalaxy.z);
+                    float3 barDirection=float3(cs*rayGalaxy.x+sn*rayGalaxy.z,rayGalaxy.y,-sn*rayGalaxy.x+cs*rayGalaxy.z);
+                    supportInterval(barOrigin,barDirection,max(_BarScale.xyz*4.0,0.001),first,last);
+                }
+                nearT=max(nearT,first/distanceScale); farT=min(farT,last/distanceScale);
+                if(farT<=nearT) return 0;
+                int budget=clamp(_Steps,32,256);
+                float rayLength=(farT-nearT)*distanceScale;
+                int steps=clamp((int)ceil(budget*rayLength/(_GalaxyRadius*0.5)),32,budget);
                 float stepT = (farT - nearT) / steps;
                 float ds = length(rd * 2.0 * _Extents) * stepT / _GalaxyRadius;
                 float jitter = hash(float3(floor(i.vertex.xy), 0.123));

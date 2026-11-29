@@ -49,6 +49,7 @@ Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'RingChecks.cs') -Destination (J
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'EditorChecks.cs') -Destination (Join-Path $HarnessPath 'Assets\Checks')
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'MainMenuChecks.cs') -Destination (Join-Path $HarnessPath 'Assets\Checks')
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'RendererVersionChecks.cs') -Destination (Join-Path $HarnessPath 'Assets\Checks')
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'V2PerformanceChecks.cs') -Destination (Join-Path $HarnessPath 'Assets\Checks')
 if ($RendererV2) {
     if (-not $LegacyBaselinePath -or -not (Test-Path -LiteralPath (Join-Path $LegacyBaselinePath 'DensityAndStars.txt'))) { throw 'Specify -LegacyBaselinePath containing captures from RendererVersionChecks.Baseline.' }
     Copy-Item -LiteralPath $LegacyBaselinePath -Destination (Join-Path $HarnessPath 'RendererV2Baseline') -Recurse

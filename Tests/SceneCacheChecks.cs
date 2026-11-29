@@ -77,6 +77,8 @@ public static class SceneCacheChecks
                 Check(GalaxyCloudCache.PendingCount == 0 && GalaxyCloudCache.ActiveCount == 2,"All volumetric fields generated without a camera");
                 builds = GalaxyCloudCache.BuildCount;
                 Save((UnityEngine.Object)typeof(GalaxyDetailNoise).GetField("texture",BindingFlags.Static|BindingFlags.NonPublic).GetValue(null));
+                foreach(var cached in disks) if(cached.volume!=null && cached.config.volume.rendererVersion==2)
+                    Save(((GalaxyStructureField.Entry)Get(cached.volume,"structureField")).texture);
                 Check(GalaxyDetailNoise.Users == 1,"Version 2 shared detail is retained by the cached galaxy");
                 Check(DistantGalaxy.Users == 2,"Galaxy dot resources are shared; rings remain detailed");
                 Save((UnityEngine.Object)typeof(DistantGalaxy).GetField("quad",BindingFlags.Static|BindingFlags.NonPublic).GetValue(null));
@@ -139,6 +141,7 @@ public static class SceneCacheChecks
                 GalacticDiskGenerator.RemoveDisk(body.name);
                 Check(DiskSceneCache.Count == 0 && GalaxyCloudCache.ActiveCount == 0 && GalaxyCloudCache.PendingCount == 0,"Remove releases every cached layer for the body");
                 Check(GalaxyDetailNoise.Users == 0,"Remove releases cached version 2 detail");
+                Check(GalaxyStructureField.ActiveCount == 0,"Remove releases cached version 2 light profiles");
                 Check(camera.GetCommandBuffers(DiskRenderOrder.DrawEvent).Length == 0,"Remove releases camera commands");
                 UnityEngine.Object.Destroy(manager.gameObject); stage = 5; waitUntil = Time.frameCount+2; return;
             }

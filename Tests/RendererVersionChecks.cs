@@ -134,6 +134,7 @@ public static class RendererVersionChecks
         Require(Brightness(Capture(camera,480,320))>0,"Inside/grazing views remain finite and visible");
         var another=new GameObject("V2 shared field") {layer=10}; GalacticDiskGenerator.RegenerateDisk(another,c); another.GetComponent<GalacticDiskObject>().LateUpdate();
         Require(ReferenceEquals(Field(root),Field(another)) && ReferenceEquals(noise,VolumeMaterial(another).GetTexture("_DetailNoise")),"Matching new galaxies share both density and noise");
+        Require(ReferenceEquals(material.GetTexture("_StructureField"),VolumeMaterial(another).GetTexture("_StructureField")),"Matching galaxies share cached arm light profiles");
         Require(GalaxyDetailNoise.Users == 2,"Each renderer retains ownership of shared noise"); Remove(another);
         var s=VolumeConfig.SettingsFor(c); var field=Field(root); var regions=GalaxyCloudField.GenerateRegions(s);
         Require(regions.Length==field.regions.Length,"Deferred region count matches generated regions");
@@ -146,6 +147,7 @@ public static class RendererVersionChecks
         Capture(camera,480,320); var stats=DiskRenderOrder.Stats(camera);
         Require(stats.dotDisks==1 && stats.detailedDisks==0 && stats.detailDraws==0,"Dot-only views submit neither grain nor volume draws");
         Remove(root); Require(GalaxyDetailNoise.Users==0 && noise==null,"Removing the last new galaxy releases shared detail resources");
+        Require(GalaxyStructureField.ActiveCount==0,"Removing the last owner releases cached light profiles");
         UnityEngine.Object.DestroyImmediate(camera.gameObject);
     }
     private static Material VolumeMaterial(GameObject root) { return (Material)typeof(VolumetricDiskRenderer).GetField("volumeMaterial",BindingFlags.Instance|BindingFlags.NonPublic).GetValue(root.GetComponent<GalacticDiskObject>().volume); }

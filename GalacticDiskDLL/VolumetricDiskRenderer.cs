@@ -30,13 +30,16 @@ namespace GalacticDisk
         private Texture3D boundField;
         private DistantGalaxy distant;
         private bool ownsDetailNoise;
+        private GalaxyStructureField.Entry structureField;
         public int StarCount { get; private set; }
         public bool IsReady
         {
             get
             {
                 return starMaterial != null && cloudField != null && (cloudField.texture != null || cloudField.pending) &&
-                    (volumeMaterial != null || (settings != null && !settings.enableVolume));
+                    (volumeMaterial != null || (settings != null && !settings.enableVolume)) &&
+                    (settings.rendererVersion != 2 || !settings.enableVolume || GalaxyCloudCache.IsAnalyticBulge(settings) ||
+                     (structureField != null && structureField.texture != null));
             }
         }
 
@@ -228,7 +231,21 @@ namespace GalacticDisk
             properties.SetVector("_GalaxyViewDirection", inverseGalaxy * DiskCamera.Forward(camera));
             properties.SetFloat("_GalaxyWorldScale", config.objectScale);
             float opacity = DiskOpacity.Evaluate(config, camera, cameraInGalaxy);
+            if(settings.rendererVersion==2 && opacity<=0f)
+            {
+                draws.commands.Clear(); DiskRenderOrder.Hide(camera,draws.commands); return;
+            }
             properties.SetFloat("_OpacityMultiplier", opacity * draws.distant.detail);
+            if(settings.rendererVersion==2)
+            {
+                // Large/inside views fill the screen; bound work while retaining tiny-view quality.
+                double distance=Math.Sqrt((double)offset.x*offset.x+(double)offset.y*offset.y+(double)offset.z*offset.z);
+                double radius=drawExtents.magnitude;
+                double coverage=camera.orthographic ? radius*config.objectScale*Math.Abs(camera.projectionMatrix.m11)*0.5 :
+                    radius*Math.Abs(camera.projectionMatrix.m11)*0.5/Math.Max(0.000001,distance);
+                float weight=GalaxyStructureV2.Smooth(0.1f,0.65f,(float)Math.Min(1,coverage));
+                properties.SetInt("_Steps",Mathf.RoundToInt(Mathf.Lerp(settings.volumeSteps,Mathf.Min(96,settings.volumeSteps),weight)));
+            }
             properties.SetFloat("_UseSceneDepth", depthWasRequested ? 1f : 0f);
             draws.commands.Clear();
             // BuildStars runs before the volume proxy is created. Explicitly draw
@@ -318,6 +335,7 @@ namespace GalacticDisk
             distant?.Dispose(); distant = null;
             cloudField = null; boundField = null; volumeMaterial = null; starMaterial = null;
             if (ownsDetailNoise) { GalaxyDetailNoise.Release(); ownsDetailNoise = false; }
+            GalaxyStructureField.Release(structureField); structureField=null;
         }
         
         private void OnDestroy() { DisposeResources(); }
@@ -393,14 +411,17 @@ namespace GalacticDisk
                 material.SetFloat("_DustDetailFrequency",settings.dustDetailFrequency);
                 material.SetFloat("_GrainStrength",settings.stellarGrainStrength);
                 material.SetFloat("_GrainFrequency",settings.stellarGrainFrequency);
-                var phaseA=new Vector4[12]; var phaseB=new Vector4[12];
-                for(int arm=0;arm<12;arm++)
+                float support=Mathf.Max(settings.diskThickness*0.22f,settings.galaxyRadius*0.00015f)*4.5f;
+                if(settings.enableDustClouds && settings.dustCloudCount>0)
+                    support=Mathf.Max(support,settings.maxDustCloudSize*settings.dustCloudThickness*1.6f+settings.diskThickness*0.4f);
+                if(settings.enableStarFormation && settings.starFormingRegionCount>0)
+                    support=Mathf.Max(support,settings.maxStarFormingRegionSize*2.2f+settings.diskThickness*0.4f,extents.y/32f*4.5f);
+                material.SetFloat("_DiskSupportHeight",Mathf.Min(extents.y,support));
+                if(!GalaxyCloudCache.IsAnalyticBulge(settings))
                 {
-                    float phase=GalaxyStructureV2.Phase(settings,arm);
-                    phaseA[arm]=new Vector4(Mathf.Sin(phase),Mathf.Cos(phase),Mathf.Sin(phase*2f),Mathf.Cos(phase*2f));
-                    phaseB[arm]=new Vector4(Mathf.Sin(phase*0.7f),Mathf.Cos(phase*0.7f),0.36f+0.09f*Mathf.Sin(phase*1.7f),arm%2==0?1f:-1f);
+                    structureField=GalaxyStructureField.Acquire(settings,extents);
+                    material.SetTexture("_StructureField",structureField.texture);
                 }
-                material.SetVectorArray("_ArmPhaseA",phaseA); material.SetVectorArray("_ArmPhaseB",phaseB);
                 if (settings.enableDustClouds && settings.dustFilamentStrength > 0)
                 {
                     material.SetTexture("_DetailNoise",GalaxyDetailNoise.Acquire()); ownsDetailNoise = true;
