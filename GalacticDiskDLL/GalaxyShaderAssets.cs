@@ -13,6 +13,7 @@ namespace GalacticDisk
         private static Shader particles;
         private static Shader distant;
         private static Shader singularity;
+        private static Shader mergerVolume, mergerStars;
         internal const string ResourcePrefix = "GalacticDisk.Shaders.";
 
         public static void Load(out Shader volumeShader, out Shader starShader)
@@ -48,6 +49,19 @@ namespace GalacticDisk
         {
             if (distant == null) distant = LoadShaders(new[] { "galaxydistant" })[0];
             return distant;
+        }
+        internal static void LoadMerger(out Shader volumeShader, out Shader starShader)
+        {
+            if (mergerVolume == null || mergerStars == null)
+            {
+                var assembly=typeof(GalaxyShaderAssets).Assembly;
+                string resource=ResourcePrefix+"galacticdisk-"+CurrentPlatform+".bundle";
+                Shader[] shaders=assembly.GetManifestResourceInfo(resource)!=null ?
+                    LoadShaders(new[] {"galaxymergervolume","galaxymergerstars"},CurrentPlatform,null,null,assembly.GetManifestResourceStream) :
+                    LoadShaders(new[] {"galaxymergervolume","galaxymergerstars"});
+                mergerVolume=shaders[0];mergerStars=shaders[1];
+            }
+            volumeShader=mergerVolume;starShader=mergerStars;
         }
         internal static Shader LoadSingularity()
         {

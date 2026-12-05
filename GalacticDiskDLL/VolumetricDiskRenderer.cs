@@ -32,6 +32,22 @@ namespace GalacticDisk
         private bool ownsDetailNoise;
         private GalaxyStructureField.Entry structureField;
         public int StarCount { get; private set; }
+        internal MergerDiskRenderer merger;
+        internal GalaxySettings MergerSettings { get { return settings; } }
+        internal Vector3 MergerExtents { get { return VolumeExtents(); } }
+        internal Vector3 MergerDrawExtents { get { return drawExtents; } }
+        internal Texture3D MergerCloud { get { return cloudField.texture; } }
+        internal Color MergerLight { get { return distant.ApproximateLight; } }
+        internal Texture MergerProfiles { get { return structureField == null ? Texture2D.blackTexture : (Texture)structureField.texture; } }
+        internal void SetMerger(MergerDiskRenderer value) { merger = value; ReleaseCameraBuffers(); }
+        internal int AppendMergerStars(CommandBuffer commands, Material material, MaterialPropertyBlock properties)
+        {
+            int count = 0;
+            foreach (var renderer in renderers)
+                if (renderer.sharedMaterial != volumeMaterial)
+                { commands.DrawMesh(renderer.GetComponent<MeshFilter>().sharedMesh,Matrix4x4.identity,material,0,0,properties); count++; }
+            return count;
+        }
         public bool IsReady
         {
             get
@@ -182,6 +198,7 @@ namespace GalacticDisk
         private void PrepareCamera(Camera camera)
         {
             if (!isActiveAndEnabled || !IsReady || camera == null) return;
+            if (merger != null && merger.IsManaging(this)) return;
             if (!DiskSceneCache.SyncAnchor(transform.parent)) return;
             PruneCameraBuffers();
             CameraDraws draws;

@@ -30,6 +30,7 @@ namespace GalacticDisk
         private bool acquired;
         private double red, green, blue, alpha, area;
         internal static int Users { get { return users; } }
+        internal Color ApproximateLight { get { return Appearance(); } }
 
         internal DistantGalaxy(GalaxyConfig config)
         {

@@ -173,6 +173,7 @@ namespace GalacticDisk
         {
             if (clearing) return;
             clearing = true; SceneReady = false;
+            MergerRegistry.Clear();
             if (container != null) container.SetActive(false);
             foreach (Record record in records) if (!ReferenceEquals(record.owner, null)) record.owner.ReleaseRenderer();
             records.Clear(); byTransform.Clear(); GalacticDiskObject.Release(container); container = null;

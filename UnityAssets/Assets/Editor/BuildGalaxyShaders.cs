@@ -25,6 +25,8 @@ public static class BuildGalaxyShaders
             assetNames = new[] {
                 "Assets/GalacticDisk/Shaders/GalaxyVolume.shader",
                 "Assets/GalacticDisk/Shaders/GalaxyVolumeV2.shader",
+                "Assets/GalacticDisk/Shaders/GalaxyMergerVolume.shader",
+                "Assets/GalacticDisk/Shaders/GalaxyMergerStars.shader",
                 "Assets/GalacticDisk/Shaders/GalaxyMeshStars.shader",
                 "Assets/GalacticDisk/Shaders/GalaxyParticles.shader",
                 "Assets/GalacticDisk/Shaders/GalaxyDistant.shader",

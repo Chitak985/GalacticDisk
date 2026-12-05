@@ -95,6 +95,10 @@
     <Compile Include="GalaxyCloudCache.cs" />
     <Compile Include="GalaxyStarGenerator.cs" />
     <Compile Include="StarDistribution.cs" />
+    <Compile Include="MergerConfig.cs" />
+    <Compile Include="MergerGeometry.cs" />
+    <Compile Include="MergerDiskRenderer.cs" />
+    <Compile Include="MergerRegistry.cs" />
     <Compile Include="VolumeConfig.cs" />
     <Compile Include="RingConfig.cs" />
     <Compile Include="ConfigEditor.cs" />

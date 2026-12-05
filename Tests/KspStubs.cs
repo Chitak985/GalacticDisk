@@ -55,6 +55,7 @@ public class ConfigNode
     public bool HasValue(string key) { return values.ContainsKey(key); }
     public string GetValue(string key) { string value; return values.TryGetValue(key, out value) ? value : null; }
     public ConfigNode GetNode(string key) { return nodes.Find(node => node.name == key); }
+    public ConfigNode[] GetNodes(string key) { return nodes.FindAll(node => node.name == key).ToArray(); }
     public static ConfigNode Parse(string text)
     {
         var root = new ConfigNode();

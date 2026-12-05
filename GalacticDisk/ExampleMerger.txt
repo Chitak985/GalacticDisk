@@ -1,0 +1,686 @@
+// Arm-following static interaction inspired by NGC 2207 and IC 2163.
+// Bodies: NGC2207 and IC2163. Center separation remains 5.28E20 meters.
+// Place IC2163 along +X from NGC2207; both disks use objectScale = 8E14.
+// Visual definitions only: this does not create bodies or alter their orbits.
+// Replace the previous THREE visual definitions; do not install duplicate disks.
+// armBody/armIndex attach each stream to the actual V2 arm, including its warp.
+
+GalacticDiskDefinition
+{
+    planet = NGC2207
+    silenceNoBodyError = false
+    renderMode = Volumetric
+    rendererVersion = 2
+    starCount = 6000
+    galaxyRadius = 100
+    diskThickness = 4.8
+    objectScale = 8E14
+    renderScale = 1E8
+    insideOpacityMultiplier = 0.22
+    atmosphereOpacityMultiplier = 0.01
+    atmosphereNightOpacityMultiplier = 0.65
+    minStarSize = 0.045
+    maxStarSize = 0.14
+    armCount = 4
+    armTightness = 0.72
+    armWidth = 0.6
+    interarmFraction = 0.5
+    armConcentration = 0.25
+    bulgeFraction = 0.16
+    bulgeScaleX = 8
+    bulgeScaleY = 4.8
+    bulgeScaleZ = 8
+    colorBulge = 1, 0.84, 0.56, 1
+    colorArms = 1, 0.86, 0.62, 0.8
+    colorInterarm = 0.76, 0.72, 0.62, 0.58
+    armHighlightColor = 1, 0.64, 0.35, 0.8
+    armHighlightChance = 0.025
+    rotationX = 0
+    rotationY = 25
+    rotationZ = 0
+    alignRotationToOrbit = false
+    inheritBodyRotation = false
+    rotationPeriod = 0
+    spinAroundDiskAxis = true
+    diskScaleLengthFraction = 0.36
+    enableDistantDots = true
+    distantDotStartPixels = 12
+    distantDotEndPixels = 4
+    distantDotSize = 3
+    distantDotBrightness = 1
+    logarithmicArms = true
+    armPitchAngle = 19
+    armStartRadius = 0.18
+    secondaryArmStrength = 0.68
+    armIrregularity = 0.05
+    enableBar = false
+    barFraction = 0
+    barLength = 30
+    barWidth = 8
+    barHeight = 4
+    barAngle = 0
+    diffuseDiskIntensity = 0.9
+    bulgeIntensity = 2.2
+    armIntensity = 0.85
+    armVariation = 0.4
+    armBranchStrength = 0.65
+    dustFilamentStrength = 0.85
+    dustDetailFrequency = 90
+    stellarGrainStrength = 0.45
+    stellarGrainFrequency = 180
+    enableDustClouds = true
+    dustCloudCount = 280
+    minDustCloudSize = 1.1
+    maxDustCloudSize = 5.5
+    dustCloudThickness = 0.32
+    dustCloudClumpiness = 0.88
+    dustArmBias = 0.9
+    dustLaneStrength = 1.9
+    dustLaneWidth = 0.3
+    dustColor = 0.16, 0.07, 0.025, 0.95
+    dustScattering = 0.035
+    dustOpacity = 42
+    enableStarFormation = true
+    starFormingRegionCount = 180
+    minStarFormingRegionSize = 0.6
+    maxStarFormingRegionSize = 1.8
+    starFormationInnerRadius = 0.2
+    starFormationOuterRadius = 0.92
+    starFormationArmBias = 0.94
+    starFormingRegionClumpiness = 0.9
+    starFormingRegionColor = 1, 0.38, 0.16, 0.7
+    starFormingRegionIntensity = 1.5
+    youngStarColor = 0.55, 0.72, 1, 0.75
+    youngStarGlowIntensity = 0.9
+    youngStarFraction = 0.1
+    seed = 2207
+    enableVolume = true
+    volumeIntensity = 18
+    volumeExposure = 1.05
+    volumeSteps = 128
+    cloudResolution = 128
+    noiseFrequency = 28
+    starBrightness = 0.9
+    starDustSamples = 4
+}
+
+GalacticDiskDefinition
+{
+    planet = IC2163
+    silenceNoBodyError = false
+    renderMode = Volumetric
+    rendererVersion = 2
+    starCount = 3500
+    galaxyRadius = 64
+    diskThickness = 3.5
+    objectScale = 8E14
+    renderScale = 1E8
+    insideOpacityMultiplier = 0.22
+    atmosphereOpacityMultiplier = 0.01
+    atmosphereNightOpacityMultiplier = 0.65
+    minStarSize = 0.045
+    maxStarSize = 0.14
+    armCount = 2
+    armTightness = 0.6
+    armWidth = 0.5
+    interarmFraction = 0.38
+    armConcentration = 0.25
+    bulgeFraction = 0.13
+    bulgeScaleX = 4.5
+    bulgeScaleY = 2.5
+    bulgeScaleZ = 5.5
+    colorBulge = 1, 0.84, 0.56, 1
+    colorArms = 1, 0.86, 0.62, 0.8
+    colorInterarm = 0.76, 0.72, 0.62, 0.58
+    armHighlightColor = 1, 0.64, 0.35, 0.8
+    armHighlightChance = 0.025
+    rotationX = 12
+    rotationY = 220
+    rotationZ = 8
+    alignRotationToOrbit = false
+    inheritBodyRotation = false
+    rotationPeriod = 0
+    spinAroundDiskAxis = true
+    diskScaleLengthFraction = 0.36
+    enableDistantDots = true
+    distantDotStartPixels = 12
+    distantDotEndPixels = 4
+    distantDotSize = 3
+    distantDotBrightness = 1
+    logarithmicArms = true
+    armPitchAngle = 20
+    armStartRadius = 0.22
+    secondaryArmStrength = 1
+    armIrregularity = 0.05
+    enableBar = false
+    barFraction = 0
+    barLength = 30
+    barWidth = 8
+    barHeight = 4
+    barAngle = 0
+    diffuseDiskIntensity = 0.9
+    bulgeIntensity = 2
+    armIntensity = 0.85
+    armVariation = 0.3
+    armBranchStrength = 0.35
+    dustFilamentStrength = 0.85
+    dustDetailFrequency = 90
+    stellarGrainStrength = 0.45
+    stellarGrainFrequency = 130
+    enableDustClouds = true
+    dustCloudCount = 170
+    minDustCloudSize = 0.7
+    maxDustCloudSize = 3.6
+    dustCloudThickness = 0.32
+    dustCloudClumpiness = 0.88
+    dustArmBias = 0.9
+    dustLaneStrength = 1.9
+    dustLaneWidth = 0.3
+    dustColor = 0.16, 0.07, 0.025, 0.95
+    dustScattering = 0.035
+    dustOpacity = 42
+    enableStarFormation = true
+    starFormingRegionCount = 70
+    minStarFormingRegionSize = 0.45
+    maxStarFormingRegionSize = 1.1
+    starFormationInnerRadius = 0.2
+    starFormationOuterRadius = 0.92
+    starFormationArmBias = 0.94
+    starFormingRegionClumpiness = 0.9
+    starFormingRegionColor = 1, 0.38, 0.16, 0.7
+    starFormingRegionIntensity = 1.5
+    youngStarColor = 0.55, 0.72, 1, 0.75
+    youngStarGlowIntensity = 0.9
+    youngStarFraction = 0.1
+    seed = 2163
+    enableVolume = true
+    volumeIntensity = 17
+    volumeExposure = 1.05
+    volumeSteps = 128
+    cloudResolution = 128
+    noiseFrequency = 28
+    starBrightness = 0.9
+    starDustSamples = 4
+}
+
+GalacticDiskMergerDefinition
+{
+    name = NGC2207-IC2163
+    mergerBody1 = NGC2207
+    mergerBody2 = IC2163
+    silenceNoBodyError = false
+    enableBridge = true
+    bridgeWidth = 0.032
+    bridgeThickness = 0.012
+    bridgeDensity = 0.32
+    color = 1, 0.84, 0.63, 0.48
+    clumpiness = 0.6
+    volumeIntensity = 13
+    volumeExposure = 1.05
+    volumeSteps = 128
+    bridgeResolution = 192
+    dustOpacity = 12
+    dustColor = 0.18, 0.075, 0.025, 0.9
+    dustScattering = 0.025
+    starFormationStrength = 0.5
+    starFormingRegionColor = 1, 0.3, 0.17, 0.7
+    youngStarColor = 0.6, 0.76, 1, 0.65
+    starCount = 4000
+    minStarSize = 0.00035
+    maxStarSize = 0.0011
+    starBrightness = 0.85
+    starDustSamples = 4
+    seed = 22072163
+    distortion1 = 0.22
+    distortion2 = 0.7
+    distortionStart = 0.32
+    warp1 = 0.015
+    warp2 = -0.06
+    insideOpacityMultiplier = 0.22
+    atmosphereOpacityMultiplier = 0.01
+    atmosphereNightOpacityMultiplier = 0.65
+    enableDistantDots = true
+    distantDotStartPixels = 12
+    distantDotEndPixels = 4
+    distantDotSize = 3
+    distantDotBrightness = 1
+    // Gentle gas-rich bridge; several weaker, gas-poor stellar streams surround it.
+    Bridge
+    {
+        armBody = 1
+        armIndex = 2
+        armStartRadius = 0.35
+        armEndRadius = 0.74
+        armFollow = 0.65
+        point2 = 0.86, -0.02, -0.13
+        point3 = 1.06, -0.02, 0.07
+        endWidth = 0.018
+        irregularity = 0.18
+        envelopeDensity = 0.9
+        envelopeWidth = 2.5
+        dustMultiplier = 0.75
+        starFormationMultiplier = 0.8
+    }
+    TidalTail
+    {
+        armBody = 2
+        armIndex = 1
+        armStartRadius = 0.42
+        armEndRadius = 0.72
+        armFollow = 0.55
+        point2 = 0.42, 0.08, 0.55
+        point3 = 0.03, 0.02, 0.47
+        width = 0.018
+        endWidth = 0.012
+        thickness = 0.009
+        density = 0.17
+        color = 0.95, 0.85, 0.67, 0.4
+        irregularity = 0.18
+        envelopeDensity = 0.8
+        envelopeWidth = 2.8
+        dustMultiplier = 0.45
+        starFormationMultiplier = 0.25
+    }
+    // Body 1, arm 0, stellar strand 1.
+    TidalTail
+    {
+        armBody = 1
+        armIndex = 0
+        armBranch = false
+        armStartRadius = 0.4
+        armEndRadius = 0.88
+        armFollow = 0.64
+        armOffset = -0.07
+        point2 = -0.843149, 0, -0.362222
+        point3 = -1.00975, -0.011, -0.350003
+        width = 0.016
+        endWidth = 0.007
+        thickness = 0.008
+        density = 0.26
+        color = 1, 0.87, 0.69, 0.5
+        irregularity = 0.22
+        envelopeDensity = 0.8
+        envelopeWidth = 2.8
+        dustMultiplier = 0.22
+        starFormationMultiplier = 0.12
+    }
+    // Body 1, arm 0, stellar strand 2.
+    TidalTail
+    {
+        armBody = 1
+        armIndex = 0
+        armBranch = true
+        armStartRadius = 0.43500000000000005
+        armEndRadius = 0.92
+        armFollow = 0.64
+        armOffset = 0.1
+        point2 = -0.549558, 0, -0.779678
+        point3 = -0.625821, 0.011, -0.9586
+        width = 0.016
+        endWidth = 0.007
+        thickness = 0.008
+        density = 0.19
+        color = 1, 0.87, 0.69, 0.5
+        irregularity = 0.22
+        envelopeDensity = 0.8
+        envelopeWidth = 2.8
+        dustMultiplier = 0.22
+        starFormationMultiplier = 0.12
+    }
+    // Body 1, arm 1, stellar strand 1.
+    TidalTail
+    {
+        armBody = 1
+        armIndex = 1
+        armBranch = false
+        armStartRadius = 0.4
+        armEndRadius = 0.92
+        armFollow = 0.64
+        armOffset = -0.07
+        point2 = 0.0427092, 0, -0.990905
+        point3 = 1.13829, -0.0041079, -0.806371
+        width = 0.016
+        endWidth = 0.007
+        thickness = 0.008
+        density = 0.26
+        color = 1, 0.87, 0.69, 0.5
+        irregularity = 0.22
+        envelopeDensity = 0.8
+        envelopeWidth = 2.8
+        dustMultiplier = 0.22
+        starFormationMultiplier = 0.12
+    }
+    // Body 1, arm 1, stellar strand 2.
+    TidalTail
+    {
+        armBody = 1
+        armIndex = 1
+        armBranch = true
+        armStartRadius = 0.43500000000000005
+        armEndRadius = 0.96
+        armFollow = 0.64
+        armOffset = 0.1
+        point2 = -0.178971, 0, -0.99861
+        point3 = 0.584061, 0.0112955, -1.08335
+        width = 0.016
+        endWidth = 0.007
+        thickness = 0.008
+        density = 0.19
+        color = 1, 0.87, 0.69, 0.5
+        irregularity = 0.22
+        envelopeDensity = 0.8
+        envelopeWidth = 2.8
+        dustMultiplier = 0.22
+        starFormationMultiplier = 0.12
+    }
+    // Body 1, arm 2, stellar strand 1.
+    TidalTail
+    {
+        armBody = 1
+        armIndex = 2
+        armBranch = false
+        armStartRadius = 0.4
+        armEndRadius = 0.96
+        armFollow = 0.64
+        armOffset = -0.07
+        point2 = 0.970973, 0.00523521, 0.570656
+        point3 = 1.33893, -0.00057026, 0.418021
+        width = 0.016
+        endWidth = 0.007
+        thickness = 0.008
+        density = 0.26
+        color = 1, 0.87, 0.69, 0.5
+        irregularity = 0.22
+        envelopeDensity = 0.8
+        envelopeWidth = 2.8
+        dustMultiplier = 0.22
+        starFormationMultiplier = 0.12
+    }
+    // Body 1, arm 2, stellar strand 2.
+    TidalTail
+    {
+        armBody = 1
+        armIndex = 2
+        armBranch = true
+        armStartRadius = 0.43500000000000005
+        armEndRadius = 0.88
+        armFollow = 0.64
+        armOffset = 0.1
+        point2 = 0.866618, 0.00352252, 0.5867
+        point3 = 0.486263, 0.0110264, 1.19127
+        width = 0.016
+        endWidth = 0.007
+        thickness = 0.008
+        density = 0.19
+        color = 1, 0.87, 0.69, 0.5
+        irregularity = 0.22
+        envelopeDensity = 0.8
+        envelopeWidth = 2.8
+        dustMultiplier = 0.22
+        starFormationMultiplier = 0.12
+    }
+    // Body 1, arm 3, stellar strand 1.
+    TidalTail
+    {
+        armBody = 1
+        armIndex = 3
+        armBranch = false
+        armStartRadius = 0.4
+        armEndRadius = 0.88
+        armFollow = 0.64
+        armOffset = -0.07
+        point2 = 0.0173593, 0, 0.954277
+        point3 = -0.605228, -0.011, 1.0155
+        width = 0.016
+        endWidth = 0.007
+        thickness = 0.008
+        density = 0.26
+        color = 1, 0.87, 0.69, 0.5
+        irregularity = 0.22
+        envelopeDensity = 0.8
+        envelopeWidth = 2.8
+        dustMultiplier = 0.22
+        starFormationMultiplier = 0.12
+    }
+    // Body 1, arm 3, stellar strand 2.
+    TidalTail
+    {
+        armBody = 1
+        armIndex = 3
+        armBranch = true
+        armStartRadius = 0.43500000000000005
+        armEndRadius = 0.92
+        armFollow = 0.64
+        armOffset = 0.1
+        point2 = 0.189943, 0, 0.982615
+        point3 = 0.389894, 0.011, 1.13968
+        width = 0.016
+        endWidth = 0.007
+        thickness = 0.008
+        density = 0.19
+        color = 1, 0.87, 0.69, 0.5
+        irregularity = 0.22
+        envelopeDensity = 0.8
+        envelopeWidth = 2.8
+        dustMultiplier = 0.22
+        starFormationMultiplier = 0.12
+    }
+    // Body 2, arm 0, stellar strand 1.
+    TidalTail
+    {
+        armBody = 2
+        armIndex = 0
+        armBranch = false
+        armStartRadius = 0.4
+        armEndRadius = 0.88
+        armFollow = 0.64
+        armOffset = -0.07
+        point2 = 1.28139, -0.120429, -0.505384
+        point3 = 1.42945, -0.160166, -0.639655
+        width = 0.013
+        endWidth = 0.006
+        thickness = 0.008
+        density = 0.26
+        color = 1, 0.87, 0.69, 0.5
+        irregularity = 0.22
+        envelopeDensity = 0.8
+        envelopeWidth = 2.8
+        dustMultiplier = 0.22
+        starFormationMultiplier = 0.12
+    }
+    // Body 2, arm 0, stellar strand 2.
+    TidalTail
+    {
+        armBody = 2
+        armIndex = 0
+        armBranch = true
+        armStartRadius = 0.43500000000000005
+        armEndRadius = 0.92
+        armFollow = 0.64
+        armOffset = 0.1
+        point2 = 1.53675, -0.0366065, -0.205777
+        point3 = 1.73321, 0.0466766, 0.047351
+        width = 0.013
+        endWidth = 0.006
+        thickness = 0.008
+        density = 0.19
+        color = 1, 0.87, 0.69, 0.5
+        irregularity = 0.22
+        envelopeDensity = 0.8
+        envelopeWidth = 2.8
+        dustMultiplier = 0.22
+        starFormationMultiplier = 0.12
+    }
+    // Body 2, arm 1, stellar strand 1.
+    TidalTail
+    {
+        armBody = 2
+        armIndex = 1
+        armBranch = false
+        armStartRadius = 0.4
+        armEndRadius = 0.92
+        armFollow = 0.64
+        armOffset = -0.07
+        point2 = 0.780908, 0.145955, 0.590601
+        point3 = -0.206912, 0.0532706, 0.494863
+        width = 0.013
+        endWidth = 0.006
+        thickness = 0.008
+        density = 0.26
+        color = 1, 0.87, 0.69, 0.5
+        irregularity = 0.22
+        envelopeDensity = 0.8
+        envelopeWidth = 2.8
+        dustMultiplier = 0.22
+        starFormationMultiplier = 0.12
+    }
+    // Body 2, arm 1, stellar strand 2.
+    TidalTail
+    {
+        armBody = 2
+        armIndex = 1
+        armBranch = true
+        armStartRadius = 0.43500000000000005
+        armEndRadius = 0.96
+        armFollow = 0.64
+        armOffset = 0.1
+        point2 = 0.900494, 0.161362, 0.636241
+        point3 = 0.326917, 0.169505, 0.702067
+        width = 0.013
+        endWidth = 0.006
+        thickness = 0.008
+        density = 0.19
+        color = 1, 0.87, 0.69, 0.5
+        irregularity = 0.22
+        envelopeDensity = 0.8
+        envelopeWidth = 2.8
+        dustMultiplier = 0.22
+        starFormationMultiplier = 0.12
+    }
+    // Low surface-brightness stellar fan.
+    TidalTail
+    {
+        armBody = 1
+        armIndex = 0
+        armStartRadius = 0.35
+        armEndRadius = 0.84
+        armFollow = 0.7
+        point2 = -0.860731, 0, -0.368672
+        point3 = -1.0159, 0, -0.344515
+        width = 0.035
+        endWidth = 0.06
+        thickness = 0.013
+        density = 0.065
+        color = 0.94, 0.86, 0.72, 0.34
+        irregularity = 0.15
+        envelopeDensity = 0.7
+        envelopeWidth = 2.5
+        dustMultiplier = 0
+        starFormationMultiplier = 0
+    }
+    // Low surface-brightness stellar fan.
+    TidalTail
+    {
+        armBody = 1
+        armIndex = 1
+        armStartRadius = 0.35
+        armEndRadius = 0.84
+        armFollow = 0.7
+        point2 = 0.0357795, 0, -0.93568
+        point3 = 0.0522283, 0, -1.07146
+        width = 0.035
+        endWidth = 0.06
+        thickness = 0.013
+        density = 0.065
+        color = 0.94, 0.86, 0.72, 0.34
+        irregularity = 0.15
+        envelopeDensity = 0.7
+        envelopeWidth = 2.5
+        dustMultiplier = 0
+        starFormationMultiplier = 0
+    }
+    // Low surface-brightness stellar fan.
+    TidalTail
+    {
+        armBody = 1
+        armIndex = 2
+        armStartRadius = 0.35
+        armEndRadius = 0.84
+        armFollow = 0.7
+        point2 = 1.03718, 0.00687409, -0.000540148
+        point3 = 1.06612, 0.00734979, 0.482037
+        width = 0.035
+        endWidth = 0.06
+        thickness = 0.013
+        density = 0.065
+        color = 0.94, 0.86, 0.72, 0.34
+        irregularity = 0.15
+        envelopeDensity = 0.7
+        envelopeWidth = 2.5
+        dustMultiplier = 0
+        starFormationMultiplier = 0
+    }
+    // Low surface-brightness stellar fan.
+    TidalTail
+    {
+        armBody = 1
+        armIndex = 3
+        armStartRadius = 0.35
+        armEndRadius = 0.84
+        armFollow = 0.7
+        point2 = -0.0604464, 0, 0.934411
+        point3 = -0.283319, 0, 1.03464
+        width = 0.035
+        endWidth = 0.06
+        thickness = 0.013
+        density = 0.065
+        color = 0.94, 0.86, 0.72, 0.34
+        irregularity = 0.15
+        envelopeDensity = 0.7
+        envelopeWidth = 2.5
+        dustMultiplier = 0
+        starFormationMultiplier = 0
+    }
+    // Low surface-brightness stellar fan.
+    TidalTail
+    {
+        armBody = 2
+        armIndex = 0
+        armStartRadius = 0.35
+        armEndRadius = 0.84
+        armFollow = 0.7
+        point2 = 1.2863, -0.123019, -0.511883
+        point3 = 1.33233, -0.140239, -0.584153
+        width = 0.028
+        endWidth = 0.045
+        thickness = 0.013
+        density = 0.065
+        color = 0.94, 0.86, 0.72, 0.34
+        irregularity = 0.15
+        envelopeDensity = 0.7
+        envelopeWidth = 2.5
+        dustMultiplier = 0
+        starFormationMultiplier = 0
+    }
+    // Low surface-brightness stellar fan.
+    TidalTail
+    {
+        armBody = 2
+        armIndex = 1
+        armStartRadius = 0.35
+        armEndRadius = 0.84
+        armFollow = 0.7
+        point2 = 0.850789, 0.139785, 0.563315
+        point3 = 0.797953, 0.157192, 0.637127
+        width = 0.028
+        endWidth = 0.045
+        thickness = 0.013
+        density = 0.065
+        color = 0.94, 0.86, 0.72, 0.34
+        irregularity = 0.15
+        envelopeDensity = 0.7
+        envelopeWidth = 2.5
+        dustMultiplier = 0
+        starFormationMultiplier = 0
+    }
+}

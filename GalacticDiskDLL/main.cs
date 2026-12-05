@@ -114,6 +114,7 @@ namespace GalacticDisk
                 appliedConfigs[config.planet] = config;
                 loaded++;
             }
+            MergerRegistry.LoadDefinitions();
             Debug.Log("[GalacticDisk] Loaded " + loaded + " disks in " + loadTimer.Elapsed.TotalSeconds.ToString("F2", System.Globalization.CultureInfo.InvariantCulture) +
                 " s; generated " + (GalaxyCloudCache.BuildCount - initialBuilds) + " cloud fields, reused " + (GalaxyCloudCache.HitCount - initialHits) +
                 "; active cloud textures: " + (GalaxyCloudCache.TextureBytes / (1024.0 * 1024.0)).ToString("F1", System.Globalization.CultureInfo.InvariantCulture) + " MiB.");
@@ -196,6 +197,7 @@ namespace GalacticDisk
         public void Update()
         {
             DiskSceneCache.Tick();
+            MergerRegistry.Tick();
             SingularityCompatibility.Tick();
         }
 
