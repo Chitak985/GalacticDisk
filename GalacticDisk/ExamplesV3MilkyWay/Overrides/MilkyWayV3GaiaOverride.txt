@@ -1,0 +1,2351 @@
+// OPTIONAL: rename to .cfg; patches an existing disk only. Use one Milky Way override.
+@GalacticDiskDefinition:HAS[#planet[SagittariusA]]:FINAL
+{
+    %planet = SagittariusA
+    %renderMode = Volumetric
+    %rendererVersion = 3
+    %starCount = 0
+    %galaxyRadius = 100
+    %objectScale = 8e+14
+    %renderScale = 100000000
+    %rotationX = 0
+    %rotationY = 55
+    %rotationZ = 0
+    %alignRotationToOrbit = false
+    %inheritBodyRotation = false
+    %rotationPeriod = 0
+    %spinAroundDiskAxis = true
+    %randomMainMenuDisk = true
+    %mainMenuScale = 200
+    %mainMenuPosition = -3402, -653, 15291
+    %mainMenuRotation = 20, 180, 180
+    %insideOpacityMultiplier = 1
+    %atmosphereOpacityMultiplier = 1
+    %atmosphereNightOpacityMultiplier = 1
+    %enableDistantDots = false
+    !PhysicalGalaxy {}
+    PhysicalGalaxy
+    {
+        frameReferenceBody = Sun
+        frameReferenceHeightKpc = 0.0208
+        presentationLabel = Gaia-inspired optical Milky Way; sourced structural anchors plus procedural completion
+        bandWavelengthNm = 650, 550, 450
+        resolution = 160, 96, 160
+        emissionResolution = 256, 80, 256
+        volumeRenderScale = 0.5
+        cacheMainMenuFrames = true
+        continuousStellarSampling = true
+        midplaneGridScaleKpc = 0.1
+        rayStepKpc = 0.08
+        haloStepKpc = 0.8
+        maxOpticalDepthStep = 0.15
+        maxSteps = 1024
+        terminationTransmission = 1e-06
+        singleScattering = true
+        scatteringOrders = 2
+        scatteringRelativeTolerance = 0
+        cacheToDisk = true
+        illuminationResolution = 20, 16, 20
+        illuminationDirections = 12
+        illuminationSteps = 96
+        displayExposure = 200000
+        toneMapping = Aces
+        displayRed = 0.877139206, 0.485476458, -0.15839391
+        displayGreen = -0.104496801, 1.09637169, -0.042395743
+        displayBlue = -0.0545846785, -0.00445416582, 0.96193669
+        stellarSeed = 985123
+        stellarExtinctionSteps = 64
+        stellarPointSpreadPixels = 0.65
+        stellarDetailStartPixels = 8
+        stellarDetailFullPixels = 64
+        Observation
+        {
+            spectralRendering = true
+            exactSrgbConversion = true
+            bandWidthsNm = 100, 100, 100
+            redshift = 0
+            distanceMode = Local
+            input = Intrinsic
+            presentation = OpticalApproximation
+            provenance = Linear 400-700nm energy bands, blackbody mixtures and observed dust optics; V proxy not exact Johnson photometry
+        }
+        LocalVolume
+        {
+            name = SolarNeighborhood
+            positionKpc = 8.276, 0.0208, 0
+            sizeKpc = 1.2, 0.6, 1.2
+            resolution = 64, 48, 64
+            midplaneGridScaleKpc = 0.025
+            featherKpc = 0.08
+            rayStepKpc = 0.003
+            illuminationResolution = 6, 6, 6
+            illuminationSteps = 128
+            refineStellarIllumination = true
+            provenance = Refines analytic procedural dust and stellar source; no synthetic imported field presented as measured data
+        }
+        Association
+        {
+            continuousPlacement = true
+            name = YoungComplexes
+            sourcePopulation = YoungDisk
+            count = 1600
+            minSigmaKpc = 0.012
+            maxSigmaKpc = 0.045
+            luminosityLogSigma = 0.85
+            placementResolution = 192, 128, 192
+            seed = 985123
+            provenance = Assumed 12-45pc Gaussian-sigma associations along shared arms; positions and luminosity function procedural
+        }
+        Arm
+        {
+            name = ScutumCentaurus
+            kind = Spline
+            widthKpc = 0.23
+            strength = 1
+            provenance = Reid2019 Table2 anchors; beta 0..104 deg constrained; remaining continuation is a model assumption
+            Knot
+            {
+                positionKpc = -0.877269526, 0, 3.51853589
+            }
+            Knot
+            {
+                positionKpc = -0.578771987, 0, 3.64893791
+            }
+            Knot
+            {
+                positionKpc = -0.264253692, 0, 3.75485513
+            }
+            Knot
+            {
+                positionKpc = 0.0643566983, 0, 3.83450186
+            }
+            Knot
+            {
+                positionKpc = 0.404943478, 0, 3.88623647
+            }
+            Knot
+            {
+                positionKpc = 0.755213848, 0, 3.90858012
+            }
+            Knot
+            {
+                positionKpc = 1.11270969, 0, 3.9002349
+            }
+            Knot
+            {
+                positionKpc = 1.47482111, 0, 3.86010118
+            }
+            Knot
+            {
+                positionKpc = 1.83880172, 0, 3.78729403
+            }
+            Knot
+            {
+                positionKpc = 2.20178564, 0, 3.68115848
+            }
+            Knot
+            {
+                positionKpc = 2.56080601, 0, 3.54128362
+            }
+            Knot
+            {
+                positionKpc = 2.91281519, 0, 3.36751512
+            }
+            Knot
+            {
+                positionKpc = 3.25470618, 0, 3.15996631
+            }
+            Knot
+            {
+                positionKpc = 3.58333549, 0, 2.91902738
+            }
+            Knot
+            {
+                positionKpc = 3.89554712, 0, 2.64537278
+            }
+            Knot
+            {
+                positionKpc = 4.18819753, 0, 2.33996661
+            }
+            Knot
+            {
+                positionKpc = 4.45818146, 0, 2.00406583
+            }
+            Knot
+            {
+                positionKpc = 4.7138957, 0, 1.64320811
+            }
+            Knot
+            {
+                positionKpc = 4.94585928, 0, 1.25432129
+            }
+            Knot
+            {
+                positionKpc = 5.14749837, 0, 0.837732177
+            }
+            Knot
+            {
+                positionKpc = 5.31579854, 0, 0.39563009
+            }
+            Knot
+            {
+                positionKpc = 5.44788491, 0, -0.0694878852
+            }
+            Knot
+            {
+                positionKpc = 5.54105206, 0, -0.554823684
+            }
+            Knot
+            {
+                positionKpc = 5.59279387, 0, -1.05728783
+            }
+            Knot
+            {
+                positionKpc = 5.60083302, 0, -1.57351183
+            }
+            Knot
+            {
+                positionKpc = 5.56314998, 0, -2.09986343
+            }
+            Knot
+            {
+                positionKpc = 5.47801112, 0, -2.63246467
+            }
+            Knot
+            {
+                positionKpc = 5.34399579, 0, -3.16721286
+            }
+            Knot
+            {
+                positionKpc = 5.16002196, 0, -3.69980425
+            }
+            Knot
+            {
+                positionKpc = 4.92537028, 0, -4.22576049
+            }
+            Knot
+            {
+                positionKpc = 4.63970623, 0, -4.74045764
+            }
+            Knot
+            {
+                positionKpc = 4.30310001, 0, -5.2391577
+            }
+            Knot
+            {
+                positionKpc = 3.91604411, 0, -5.71704253
+            }
+            Knot
+            {
+                positionKpc = 3.47946811, 0, -6.16924991
+            }
+            Knot
+            {
+                positionKpc = 2.99475058, 0, -6.59091151
+            }
+            Knot
+            {
+                positionKpc = 2.46372779, 0, -6.97719276
+            }
+            Knot
+            {
+                positionKpc = 1.88869907, 0, -7.32333407
+            }
+            Knot
+            {
+                positionKpc = 1.27242859, 0, -7.62469338
+            }
+            Knot
+            {
+                positionKpc = 0.618143386, 0, -7.87678956
+            }
+            Knot
+            {
+                positionKpc = -0.0704724818, 0, -8.07534656
+            }
+            Knot
+            {
+                positionKpc = -0.789287836, 0, -8.21633764
+            }
+            Knot
+            {
+                positionKpc = -1.53373838, 0, -8.29602975
+            }
+            Knot
+            {
+                positionKpc = -2.29884487, 0, -8.31102731
+            }
+            Knot
+            {
+                positionKpc = -3.07923558, 0, -8.25831525
+            }
+            Knot
+            {
+                positionKpc = -3.86917291, 0, -8.13530082
+            }
+            Knot
+            {
+                positionKpc = -4.66258427, 0, -7.93985381
+            }
+            Knot
+            {
+                positionKpc = -5.45309704, 0, -7.67034474
+            }
+            Knot
+            {
+                positionKpc = -6.23407764, 0, -7.32568064
+            }
+            Knot
+            {
+                positionKpc = -6.99867438, 0, -6.90533806
+            }
+            Knot
+            {
+                positionKpc = -7.73986415, 0, -6.40939278
+            }
+            Knot
+            {
+                positionKpc = -8.45050248, 0, -5.83854601
+            }
+            Knot
+            {
+                positionKpc = -9.12337694, 0, -5.19414656
+            }
+            Knot
+            {
+                positionKpc = -9.75126343, 0, -4.4782087
+            }
+            Knot
+            {
+                positionKpc = -10.3269851, 0, -3.69342531
+            }
+            Knot
+            {
+                positionKpc = -10.8434735, 0, -2.84317608
+            }
+            Knot
+            {
+                positionKpc = -11.2938316, 0, -1.93153038
+            }
+            Knot
+            {
+                positionKpc = -11.6713981, 0, -0.963244638
+            }
+            Knot
+            {
+                positionKpc = -11.9698131, 0, 0.0562461273
+            }
+            Knot
+            {
+                positionKpc = -12.1830833, 0, 1.12084266
+            }
+            Knot
+            {
+                positionKpc = -12.3056484, 0, 2.22380198
+            }
+            Knot
+            {
+                positionKpc = -12.3324456, 0, 3.35776406
+            }
+            Knot
+            {
+                positionKpc = -12.2589739, 0, 4.51478485
+            }
+            Knot
+            {
+                positionKpc = -12.0813561, 0, 5.68637547
+            }
+            Knot
+            {
+                positionKpc = -11.7963984, 0, 6.86354776
+            }
+            Knot
+            {
+                positionKpc = -11.4016475, 0, 8.03686587
+            }
+            Knot
+            {
+                positionKpc = -10.895444, 0, 9.19650393
+            }
+            Knot
+            {
+                positionKpc = -10.2769708, 0, 10.3323094
+            }
+            Knot
+            {
+                positionKpc = -9.5462986, 0, 11.4338721
+            }
+            Knot
+            {
+                positionKpc = -8.70442393, 0, 12.4905981
+            }
+            Knot
+            {
+                positionKpc = -7.753303, 0, 13.4917891
+            }
+            Knot
+            {
+                positionKpc = -6.69587826, 0, 14.4267254
+            }
+            Knot
+            {
+                positionKpc = -5.53609828, 0, 15.2847533
+            }
+            Knot
+            {
+                positionKpc = -4.27893029, 0, 16.0553756
+            }
+            Knot
+            {
+                positionKpc = -2.93036481, 0, 16.7283451
+            }
+            Knot
+            {
+                positionKpc = -1.49741209, 0, 17.2937602
+            }
+            Knot
+            {
+                positionKpc = 0.0119099684, 0, 17.7421613
+            }
+            Knot
+            {
+                positionKpc = 1.58859674, 0, 18.064629
+            }
+            Knot
+            {
+                positionKpc = 3.22268686, 0, 18.2528813
+            }
+            Knot
+            {
+                positionKpc = 4.90330146, 0, 18.2993702
+            }
+        }
+        Arm
+        {
+            name = SagittariusCarina
+            kind = Spline
+            widthKpc = 0.27
+            strength = 0.8
+            provenance = Reid2019 Table2 beta 2..97 deg; far-side 10-deg continuation is an assumption; gaps represented statistically by clumping
+            Knot
+            {
+                positionKpc = -0.719901356, 0, 5.86312604
+            }
+            Knot
+            {
+                positionKpc = -0.21038734, 0, 5.91235147
+            }
+            Knot
+            {
+                positionKpc = 0.302249271, 0, 5.91732928
+            }
+            Knot
+            {
+                positionKpc = 0.814168474, 0, 5.87788812
+            }
+            Knot
+            {
+                positionKpc = 1.32152402, 0, 5.79418965
+            }
+            Knot
+            {
+                positionKpc = 1.8204923, 0, 5.66672838
+            }
+            Knot
+            {
+                positionKpc = 2.30730108, 0, 5.49632892
+            }
+            Knot
+            {
+                positionKpc = 2.77825804, 0, 5.28414081
+            }
+            Knot
+            {
+                positionKpc = 3.22977869, 0, 5.03163086
+            }
+            Knot
+            {
+                positionKpc = 3.65841365, 0, 4.74057312
+            }
+            Knot
+            {
+                positionKpc = 4.06087496, 0, 4.41303646
+            }
+            Knot
+            {
+                positionKpc = 4.43406121, 0, 4.05136994
+            }
+            Knot
+            {
+                positionKpc = 4.77508145, 0, 3.65818603
+            }
+            Knot
+            {
+                positionKpc = 5.08127754, 0, 3.23634176
+            }
+            Knot
+            {
+                positionKpc = 5.35024474, 0, 2.78891803
+            }
+            Knot
+            {
+                positionKpc = 5.6204202, 0, 2.33605943
+            }
+            Knot
+            {
+                positionKpc = 5.95805798, 0, 1.89087661
+            }
+            Knot
+            {
+                positionKpc = 6.26396673, 0, 1.40539429
+            }
+            Knot
+            {
+                positionKpc = 6.53383201, 0, 0.881497961
+            }
+            Knot
+            {
+                positionKpc = 6.763407, 0, 0.321500053
+            }
+            Knot
+            {
+                positionKpc = 6.94855196, 0, -0.271856234
+            }
+            Knot
+            {
+                positionKpc = 7.085275, 0, -0.895396452
+            }
+            Knot
+            {
+                positionKpc = 7.1697738, 0, -1.54551805
+            }
+            Knot
+            {
+                positionKpc = 7.198478, 0, -2.21819732
+            }
+            Knot
+            {
+                positionKpc = 7.16809205, 0, -2.90900022
+            }
+            Knot
+            {
+                positionKpc = 7.07563796, 0, -3.61309731
+            }
+            Knot
+            {
+                positionKpc = 6.91849778, 0, -4.32528282
+            }
+            Knot
+            {
+                positionKpc = 6.63375007, 0, -4.99429516
+            }
+            Knot
+            {
+                positionKpc = 6.27195323, 0, -5.63475936
+            }
+            Knot
+            {
+                positionKpc = 5.84971625, 0, -6.25086629
+            }
+            Knot
+            {
+                positionKpc = 5.36847831, 0, -6.83702561
+            }
+            Knot
+            {
+                positionKpc = 4.83018623, 0, -7.38770861
+            }
+            Knot
+            {
+                positionKpc = 4.23729495, 0, -7.89749353
+            }
+            Knot
+            {
+                positionKpc = 3.59276401, 0, -8.36111142
+            }
+            Knot
+            {
+                positionKpc = 2.90005, 0, -8.77349223
+            }
+            Knot
+            {
+                positionKpc = 2.1630948, 0, -9.12981077
+            }
+            Knot
+            {
+                positionKpc = 1.38630977, 0, -9.42553216
+            }
+            Knot
+            {
+                positionKpc = 0.574555591, 0, -9.65645644
+            }
+            Knot
+            {
+                positionKpc = -0.266881846, 0, -9.81876189
+            }
+            Knot
+            {
+                positionKpc = -1.1323198, 0, -9.90904676
+            }
+            Knot
+            {
+                positionKpc = -2.01571094, 0, -9.92436901
+            }
+            Knot
+            {
+                positionKpc = -2.91067951, 0, -9.86228364
+            }
+            Knot
+            {
+                positionKpc = -3.81056116, 0, -9.72087727
+            }
+            Knot
+            {
+                positionKpc = -4.70844632, 0, -9.4987997
+            }
+            Knot
+            {
+                positionKpc = -5.59722681, 0, -9.19529189
+            }
+            Knot
+            {
+                positionKpc = -6.46964544, 0, -8.81021034
+            }
+            Knot
+            {
+                positionKpc = -7.31834837, 0, -8.34404723
+            }
+            Knot
+            {
+                positionKpc = -8.13593981, 0, -7.79794631
+            }
+            Knot
+            {
+                positionKpc = -8.91503877, 0, -7.17371413
+            }
+            Knot
+            {
+                positionKpc = -9.64833743, 0, -6.47382641
+            }
+            Knot
+            {
+                positionKpc = -10.3286608, 0, -5.70142934
+            }
+            Knot
+            {
+                positionKpc = -10.9490269, 0, -4.86033575
+            }
+            Knot
+            {
+                positionKpc = -11.5027081, 0, -3.95501578
+            }
+            Knot
+            {
+                positionKpc = -11.9832913, 0, -2.99058225
+            }
+            Knot
+            {
+                positionKpc = -12.3847379, 0, -1.97277043
+            }
+            Knot
+            {
+                positionKpc = -12.7014434, 0, -0.907912352
+            }
+            Knot
+            {
+                positionKpc = -12.9282944, 0, 0.197094381
+            }
+            Knot
+            {
+                positionKpc = -13.0607241, 0, 1.33482319
+            }
+            Knot
+            {
+                positionKpc = -13.094765, 0, 2.49736037
+            }
+            Knot
+            {
+                positionKpc = -13.0270986, 0, 3.67635213
+            }
+            Knot
+            {
+                positionKpc = -12.8551019, 0, 4.86305647
+            }
+            Knot
+            {
+                positionKpc = -12.5768891, 0, 6.04839976
+            }
+            Knot
+            {
+                positionKpc = -12.1913494, 0, 7.22303764
+            }
+            Knot
+            {
+                positionKpc = -11.69818, 0, 8.37741999
+            }
+            Knot
+            {
+                positionKpc = -11.0979133, 0, 9.50185947
+            }
+            Knot
+            {
+                positionKpc = -10.3919385, 0, 10.5866033
+            }
+            Knot
+            {
+                positionKpc = -9.58251781, 0, 11.6219077
+            }
+            Knot
+            {
+                positionKpc = -8.67279499, 0, 12.5981149
+            }
+            Knot
+            {
+                positionKpc = -7.66679868, 0, 13.5057311
+            }
+            Knot
+            {
+                positionKpc = -6.56943789, 0, 14.3355065
+            }
+            Knot
+            {
+                positionKpc = -5.38649088, 0, 15.0785154
+            }
+            Knot
+            {
+                positionKpc = -4.12458677, 0, 15.7262361
+            }
+            Knot
+            {
+                positionKpc = -2.79117987, 0, 16.2706303
+            }
+            Knot
+            {
+                positionKpc = -1.39451681, 0, 16.7042215
+            }
+            Knot
+            {
+                positionKpc = 0.0564036278, 0, 17.0201707
+            }
+            Knot
+            {
+                positionKpc = 1.55187781, 0, 17.2123503
+            }
+            Knot
+            {
+                positionKpc = 3.08155151, 0, 17.2754135
+            }
+            Knot
+            {
+                positionKpc = 4.63448102, 0, 17.2048614
+            }
+            Knot
+            {
+                positionKpc = 6.19920073, 0, 16.9971039
+            }
+            Knot
+            {
+                positionKpc = 7.76379694, 0, 16.6495163
+            }
+        }
+        Arm
+        {
+            name = Perseus
+            kind = Spline
+            widthKpc = 0.35
+            strength = 0.95
+            provenance = Poggio2026 young-giant approximately20-deg local pitch; Reid2019 radius anchor; endpoints and far-side joins are model assumptions
+            Knot
+            {
+                positionKpc = -5.51758964, 0, 2.00823839
+            }
+            Knot
+            {
+                positionKpc = -5.39310291, 0, 2.51484519
+            }
+            Knot
+            {
+                positionKpc = -5.22267549, 0, 3.0153131
+            }
+            Knot
+            {
+                positionKpc = -5.0064092, 0, 3.50552546
+            }
+            Knot
+            {
+                positionKpc = -4.74477044, 0, 3.98133513
+            }
+            Knot
+            {
+                positionKpc = -4.43859639, 0, 4.43859639
+            }
+            Knot
+            {
+                positionKpc = -4.08909843, 0, 4.87319774
+            }
+            Knot
+            {
+                positionKpc = -3.69786271, 0, 5.28109527
+            }
+            Knot
+            {
+                positionKpc = -3.2668478, 0, 5.65834637
+            }
+            Knot
+            {
+                positionKpc = -2.79837924, 0, 6.00114365
+            }
+            Knot
+            {
+                positionKpc = -2.29514121, 0, 6.30584864
+            }
+            Knot
+            {
+                positionKpc = -1.76016496, 0, 6.56902505
+            }
+            Knot
+            {
+                positionKpc = -1.19681434, 0, 6.78747141
+            }
+            Knot
+            {
+                positionKpc = -0.608768227, 0, 6.95825267
+            }
+            Knot
+            {
+                positionKpc = 4.33447238e-16, 0, 7.07873059
+            }
+            Knot
+            {
+                positionKpc = 0.625245833, 0, 7.14659258
+            }
+            Knot
+            {
+                positionKpc = 1.26247981, 0, 7.15987881
+            }
+            Knot
+            {
+                positionKpc = 1.90699633, 0, 7.1170072
+            }
+            Knot
+            {
+                positionKpc = 2.55390493, 0, 7.01679612
+            }
+            Knot
+            {
+                positionKpc = 3.19816389, 0, 6.85848459
+            }
+            Knot
+            {
+                positionKpc = 3.90586018, 0, 6.76514828
+            }
+            Knot
+            {
+                positionKpc = 4.62521817, 0, 6.60549611
+            }
+            Knot
+            {
+                positionKpc = 5.35060204, 0, 6.37659921
+            }
+            Knot
+            {
+                positionKpc = 6.07595277, 0, 6.07595277
+            }
+            Knot
+            {
+                positionKpc = 6.79481421, 0, 5.7015261
+            }
+            Knot
+            {
+                positionKpc = 7.50036454, 0, 5.25181179
+            }
+            Knot
+            {
+                positionKpc = 8.18545296, 0, 4.72587347
+            }
+            Knot
+            {
+                positionKpc = 8.84264174, 0, 4.12339156
+            }
+            Knot
+            {
+                positionKpc = 9.46425357, 0, 3.44470659
+            }
+            Knot
+            {
+                positionKpc = 10.0424242, 0, 2.69085945
+            }
+            Knot
+            {
+                positionKpc = 10.5691601, 0, 1.86362809
+            }
+            Knot
+            {
+                positionKpc = 11.0364011, 0, 0.965559982
+            }
+            Knot
+            {
+                positionKpc = 11.4360878, 0, 0
+            }
+            Knot
+            {
+                positionKpc = 11.7602334, 0, -1.0288871
+            }
+            Knot
+            {
+                positionKpc = 12.0009992, 0, -2.11609995
+            }
+            Knot
+            {
+                positionKpc = 12.1507744, 0, -3.2557902
+            }
+            Knot
+            {
+                positionKpc = 12.2022587, 0, -4.44125898
+            }
+            Knot
+            {
+                positionKpc = 12.0715116, 0, -5.6290383
+            }
+            Knot
+            {
+                positionKpc = 11.7193643, 0, -6.76617812
+            }
+            Knot
+            {
+                positionKpc = 11.2622566, 0, -7.885917
+            }
+            Knot
+            {
+                positionKpc = 10.7004575, 0, -8.97874991
+            }
+            Knot
+            {
+                positionKpc = 10.0350804, 0, -10.0350804
+            }
+            Knot
+            {
+                positionKpc = 9.26810256, 0, -11.0452945
+            }
+            Knot
+            {
+                positionKpc = 8.40237603, 0, -11.9998366
+            }
+            Knot
+            {
+                positionKpc = 7.44163379, 0, -12.8892878
+            }
+            Knot
+            {
+                positionKpc = 6.39048806, 0, -13.7044459
+            }
+            Knot
+            {
+                positionKpc = 5.25442177, 0, -14.4364052
+            }
+            Knot
+            {
+                positionKpc = 4.03977293, 0, -15.0766378
+            }
+            Knot
+            {
+                positionKpc = 2.75371146, 0, -15.6170737
+            }
+            Knot
+            {
+                positionKpc = 1.40420879, 0, -16.0501799
+            }
+            Knot
+            {
+                positionKpc = 1.0023145e-15, 0, -16.369038
+            }
+            Knot
+            {
+                positionKpc = -1.44946137, 0, -16.5674192
+            }
+            Knot
+            {
+                positionKpc = -2.93405563, 0, -16.6398563
+            }
+            Knot
+            {
+                positionKpc = -4.44305636, 0, -16.5817121
+            }
+            Knot
+            {
+                positionKpc = -5.9651965, 0, -16.3892427
+            }
+            Knot
+            {
+                positionKpc = -7.48874094, 0, -16.0596568
+            }
+            Knot
+            {
+                positionKpc = -9.00156517, 0, -15.5911682
+            }
+            Knot
+            {
+                positionKpc = -10.4912396, 0, -14.9830429
+            }
+            Knot
+            {
+                positionKpc = -11.9451189, 0, -14.2356384
+            }
+            Knot
+            {
+                positionKpc = -13.3504364, 0, -13.3504364
+            }
+            Knot
+            {
+                positionKpc = -14.6944016, 0, -12.3300669
+            }
+            Knot
+            {
+                positionKpc = -15.964302, 0, -11.1783246
+            }
+            Knot
+            {
+                positionKpc = -17.1476071, 0, -9.9001756
+            }
+        }
+        Arm
+        {
+            name = NormaOuter
+            kind = Spline
+            widthKpc = 0.4
+            strength = 0.7
+            provenance = Reid2019 Norma beta5..54 and Outer beta-16..71 anchors; intervening connection and extensions assumed; effective width between tracer fits
+            Knot
+            {
+                positionKpc = 2.09856943, 0, 2.88843303
+            }
+            Knot
+            {
+                positionKpc = 2.41007442, 0, 2.78137415
+            }
+            Knot
+            {
+                positionKpc = 2.72055389, 0, 2.64394383
+            }
+            Knot
+            {
+                positionKpc = 3.02730101, 0, 2.47541175
+            }
+            Knot
+            {
+                positionKpc = 3.32747141, 0, 2.27526664
+            }
+            Knot
+            {
+                positionKpc = 3.61809872, 0, 2.04323431
+            }
+            Knot
+            {
+                positionKpc = 3.89611223, 0, 1.77929484
+            }
+            Knot
+            {
+                positionKpc = 4.15835651, 0, 1.48369862
+            }
+            Knot
+            {
+                positionKpc = 4.30917645, 0, 1.13268389
+            }
+            Knot
+            {
+                positionKpc = 4.38373767, 0, 0.758635662
+            }
+            Knot
+            {
+                positionKpc = 4.42595303, 0, 0.380145444
+            }
+            Knot
+            {
+                positionKpc = 4.43560977, 0, 0
+            }
+            Knot
+            {
+                positionKpc = 4.48511631, 0, -0.392396831
+            }
+            Knot
+            {
+                positionKpc = 4.50046925, 0, -0.792133351
+            }
+            Knot
+            {
+                positionKpc = 4.48075601, 0, -1.19767443
+            }
+            Knot
+            {
+                positionKpc = 4.42507445, 0, -1.60599359
+            }
+            Knot
+            {
+                positionKpc = 4.33277916, 0, -2.01395112
+            }
+            Knot
+            {
+                positionKpc = 4.2034943, 0, -2.41831546
+            }
+            Knot
+            {
+                positionKpc = 4.03712474, 0, -2.81578594
+            }
+            Knot
+            {
+                positionKpc = 3.83386522, 0, -3.20301674
+            }
+            Knot
+            {
+                positionKpc = 3.5942076, 0, -3.57664196
+            }
+            Knot
+            {
+                positionKpc = 3.31894592, 0, -3.93330157
+            }
+            Knot
+            {
+                positionKpc = 3.00917926, 0, -4.26966812
+            }
+            Knot
+            {
+                positionKpc = 2.66631223, 0, -4.582474
+            }
+            Knot
+            {
+                positionKpc = 2.29205316, 0, -4.86853902
+            }
+            Knot
+            {
+                positionKpc = 1.88840971, 0, -5.12479819
+            }
+            Knot
+            {
+                positionKpc = 1.4576821, 0, -5.34832934
+            }
+            Knot
+            {
+                positionKpc = 1.00245374, 0, -5.53638055
+            }
+            Knot
+            {
+                positionKpc = 0.525579395, 0, -5.68639696
+            }
+            Knot
+            {
+                positionKpc = 0.0301708295, 0, -5.79604695
+            }
+            Knot
+            {
+                positionKpc = -0.480420001, 0, -5.86324721
+            }
+            Knot
+            {
+                positionKpc = -1.00262017, 0, -5.88618672
+            }
+            Knot
+            {
+                positionKpc = -1.53265733, 0, -5.86334926
+            }
+            Knot
+            {
+                positionKpc = -2.06658347, 0, -5.79353423
+            }
+            Knot
+            {
+                positionKpc = -2.60030077, 0, -5.67587572
+            }
+            Knot
+            {
+                positionKpc = -3.12958947, 0, -5.50985938
+            }
+            Knot
+            {
+                positionKpc = -3.65013746, 0, -5.29533712
+            }
+            Knot
+            {
+                positionKpc = -4.15757157, 0, -5.03253932
+            }
+            Knot
+            {
+                positionKpc = -4.64749024, 0, -4.72208442
+            }
+            Knot
+            {
+                positionKpc = -5.11549742, 0, -4.36498573
+            }
+            Knot
+            {
+                positionKpc = -5.55723743, 0, -3.96265539
+            }
+            Knot
+            {
+                positionKpc = -5.96843055, 0, -3.51690519
+            }
+            Knot
+            {
+                positionKpc = -6.34490915, 0, -3.0299444
+            }
+            Knot
+            {
+                positionKpc = -6.6826539, 0, -2.50437422
+            }
+            Knot
+            {
+                positionKpc = -6.97783006, 0, -1.94317916
+            }
+            Knot
+            {
+                positionKpc = -7.22682324, 0, -1.34971499
+            }
+            Knot
+            {
+                positionKpc = -7.42627463, 0, -0.727693442
+            }
+            Knot
+            {
+                positionKpc = -7.5731152, 0, -0.0811636831
+            }
+            Knot
+            {
+                positionKpc = -7.6645987, 0, 0.585509503
+            }
+            Knot
+            {
+                positionKpc = -7.69833305, 0, 1.26767064
+            }
+            Knot
+            {
+                positionKpc = -7.67230992, 0, 1.96040156
+            }
+            Knot
+            {
+                positionKpc = -7.58493215, 0, 2.65855227
+            }
+            Knot
+            {
+                positionKpc = -7.43503879, 0, 3.35677467
+            }
+            Knot
+            {
+                positionKpc = -7.22192739, 0, 4.04955874
+            }
+            Knot
+            {
+                positionKpc = -6.94537339, 0, 4.73127121
+            }
+            Knot
+            {
+                positionKpc = -6.6056463, 0, 5.39619625
+            }
+            Knot
+            {
+                positionKpc = -6.20352251, 0, 6.03857818
+            }
+            Knot
+            {
+                positionKpc = -5.74029441, 0, 6.65266564
+            }
+            Knot
+            {
+                positionKpc = -5.21777576, 0, 7.23275716
+            }
+            Knot
+            {
+                positionKpc = -4.63830312, 0, 7.77324769
+            }
+            Knot
+            {
+                positionKpc = -4.00473315, 0, 8.26867569
+            }
+            Knot
+            {
+                positionKpc = -3.32043577, 0, 8.71377066
+            }
+            Knot
+            {
+                positionKpc = -2.58928301, 0, 9.10350046
+            }
+            Knot
+            {
+                positionKpc = -1.81563361, 0, 9.43311824
+            }
+            Knot
+            {
+                positionKpc = -1.0043133, 0, 9.69820851
+            }
+            Knot
+            {
+                positionKpc = -0.160590757, 0, 9.89473202
+            }
+            Knot
+            {
+                positionKpc = 0.709850611, 0, 10.019069
+            }
+            Knot
+            {
+                positionKpc = 1.60094501, 0, 10.0680603
+            }
+            Knot
+            {
+                positionKpc = 2.50628064, 0, 10.0390463
+            }
+            Knot
+            {
+                positionKpc = 3.41913983, 0, 9.92990309
+            }
+            Knot
+            {
+                positionKpc = 4.33373589, 0, 9.73373017
+            }
+            Knot
+            {
+                positionKpc = 5.21823935, 0, 9.46258053
+            }
+            Knot
+            {
+                positionKpc = 6.08867496, 0, 9.11234603
+            }
+            Knot
+            {
+                positionKpc = 6.93807863, 0, 8.68340746
+            }
+            Knot
+            {
+                positionKpc = 7.75944585, 0, 8.17674982
+            }
+            Knot
+            {
+                positionKpc = 8.54578335, 0, 7.59397216
+            }
+            Knot
+            {
+                positionKpc = 9.29016213, 0, 6.9372931
+            }
+            Knot
+            {
+                positionKpc = 9.98577155, 0, 6.20955178
+            }
+            Knot
+            {
+                positionKpc = 10.625974, 0, 5.41420419
+            }
+            Knot
+            {
+                positionKpc = 11.20436, 0, 4.55531474
+            }
+            Knot
+            {
+                positionKpc = 11.697466, 0, 3.63215974
+            }
+            Knot
+            {
+                positionKpc = 12.017286, 0, 2.63667521
+            }
+            Knot
+            {
+                positionKpc = 12.2523966, 0, 1.61305862
+            }
+            Knot
+            {
+                positionKpc = 12.4003257, 0, 0.568517424
+            }
+            Knot
+            {
+                positionKpc = 12.4592143, 0, -0.489523863
+            }
+            Knot
+            {
+                positionKpc = 12.4278356, 0, -1.55347585
+            }
+            Knot
+            {
+                positionKpc = 12.3056096, 0, -2.61563807
+            }
+            Knot
+            {
+                positionKpc = 12.0926133, 0, -3.66825415
+            }
+            Knot
+            {
+                positionKpc = 11.7895857, 0, -4.70356776
+            }
+            Knot
+            {
+                positionKpc = 11.3979285, 0, -5.7138792
+            }
+            Knot
+            {
+                positionKpc = 10.919702, 0, -6.69160199
+            }
+            Knot
+            {
+                positionKpc = 10.3576156, 0, -7.62931918
+            }
+            Knot
+            {
+                positionKpc = 9.71501434, 0, -8.51983892
+            }
+            Knot
+            {
+                positionKpc = 8.99585973, 0, -9.35624885
+            }
+            Knot
+            {
+                positionKpc = 8.20470675, 0, -10.131969
+            }
+            Knot
+            {
+                positionKpc = 7.34667587, 0, -10.8408029
+            }
+            Knot
+            {
+                positionKpc = 6.42742077, 0, -11.4769856
+            }
+            Knot
+            {
+                positionKpc = 5.45309195, 0, -12.0352304
+            }
+            Knot
+            {
+                positionKpc = 4.43029633, 0, -12.5107709
+            }
+            Knot
+            {
+                positionKpc = 3.36605322, 0, -12.8994008
+            }
+            Knot
+            {
+                positionKpc = 2.26774688, 0, -13.1975094
+            }
+            Knot
+            {
+                positionKpc = 1.1430759, 0, -13.4021135
+            }
+            Knot
+            {
+                positionKpc = 4.13651534e-15, 0, -13.5108844
+            }
+        }
+        Arm
+        {
+            name = LocalOrion
+            kind = Spline
+            widthKpc = 0.31
+            strength = 0.8
+            provenance = Reid2019 Local Arm beta-8..34 anchor; extends to approximately10kpc length following Poggio2026; added endpoints assumed
+            Knot
+            {
+                positionKpc = 4.81819672, 0, 5.35114958
+            }
+            Knot
+            {
+                positionKpc = 5.14569148, 0, 5.14569148
+            }
+            Knot
+            {
+                positionKpc = 5.46534156, 0, 4.92101564
+            }
+            Knot
+            {
+                positionKpc = 5.77605811, 0, 4.67735963
+            }
+            Knot
+            {
+                positionKpc = 6.0767548, 0, 4.41502079
+            }
+            Knot
+            {
+                positionKpc = 6.366351, 0, 4.13435668
+            }
+            Knot
+            {
+                positionKpc = 6.64377502, 0, 3.83578529
+            }
+            Knot
+            {
+                positionKpc = 6.90796738, 0, 3.51978519
+            }
+            Knot
+            {
+                positionKpc = 7.15788416, 0, 3.18689535
+            }
+            Knot
+            {
+                positionKpc = 7.39250028, 0, 2.83771499
+            }
+            Knot
+            {
+                positionKpc = 7.61081291, 0, 2.47290302
+            }
+            Knot
+            {
+                positionKpc = 7.81184482, 0, 2.09317751
+            }
+            Knot
+            {
+                positionKpc = 7.99464774, 0, 1.69931483
+            }
+            Knot
+            {
+                positionKpc = 8.15830569, 0, 1.29214868
+            }
+            Knot
+            {
+                positionKpc = 8.30193837, 0, 0.872568884
+            }
+            Knot
+            {
+                positionKpc = 8.42470439, 0, 0.441520048
+            }
+            Knot
+            {
+                positionKpc = 8.52580458, 0, 0
+            }
+            Knot
+            {
+                positionKpc = 8.60448514, 0, -0.450941958
+            }
+            Knot
+            {
+                positionKpc = 8.66004085, 0, -0.910206971
+            }
+            Knot
+            {
+                positionKpc = 8.69181807, 0, -1.37664874
+            }
+            Knot
+            {
+                positionKpc = 8.69921778, 0, -1.84907582
+            }
+            Knot
+            {
+                positionKpc = 8.68169843, 0, -2.32625408
+            }
+            Knot
+            {
+                positionKpc = 8.63877877, 0, -2.80690937
+            }
+            Knot
+            {
+                positionKpc = 8.57004048, 0, -3.28973032
+            }
+            Knot
+            {
+                positionKpc = 8.47513075, 0, -3.77337132
+            }
+        }
+        Arm
+        {
+            name = SagittariusSpur
+            kind = Spline
+            widthKpc = 0.18
+            strength = 0.2
+            provenance = Unmeasured faint procedural spur for incomplete asymmetric arm structure
+            Knot
+            {
+                positionKpc = 5.74794458, 0, -6.38373919
+            }
+            Knot
+            {
+                positionKpc = 6.13730316, 0, -6.13730316
+            }
+            Knot
+            {
+                positionKpc = 6.50846764, 0, -5.86025059
+            }
+            Knot
+            {
+                positionKpc = 6.85064066, 0, -5.54753942
+            }
+            Knot
+            {
+                positionKpc = 7.1530351, 0, -5.1969842
+            }
+            Knot
+            {
+                positionKpc = 7.40587349, 0, -4.80943048
+            }
+            Knot
+            {
+                positionKpc = 7.55310139, 0, -4.36078512
+            }
+        }
+        Arm
+        {
+            name = PerseusBranch
+            kind = Spline
+            widthKpc = 0.18
+            strength = 0.2
+            provenance = Unmeasured faint procedural spur for incomplete asymmetric arm structure
+            Knot
+            {
+                positionKpc = 1.77774277, 0, 7.1301368
+            }
+            Knot
+            {
+                positionKpc = 1.44785348, 0, 7.27885099
+            }
+            Knot
+            {
+                positionKpc = 1.10709372, 0, 7.40773707
+            }
+            Knot
+            {
+                positionKpc = 0.756359361, 0, 7.51141144
+            }
+            Knot
+            {
+                positionKpc = 0.397506971, 0, 7.58488484
+            }
+            Knot
+            {
+                positionKpc = 0.0332654937, 0, 7.62384118
+            }
+            Knot
+            {
+                positionKpc = -0.332909545, 0, 7.62488218
+            }
+            Knot
+            {
+                positionKpc = -0.697030088, 0, 7.58572369
+            }
+            Knot
+            {
+                positionKpc = -1.05480572, 0, 7.50533268
+            }
+        }
+        Population
+        {
+            name = OldThinDisk
+            radialScaleKpc = 2.6
+            outerRadiusKpc = 20
+            edgeWidthKpc = 2
+            innerHoleKpc = 1.4
+            verticalProfile = Exponential
+            scaleHeightKpc = 0.3
+            flareOnsetKpc = 9
+            flareRatePerKpc = 0.06
+            arms = ScutumCentaurus, SagittariusCarina, Perseus, NormaOuter, LocalOrion, SagittariusSpur, PerseusBranch
+            interarmFraction = 0.78
+            warpOnsetKpc = 7.72
+            warpReferenceRadiusKpc = 20
+            warpAmplitudeKpc = 0.65
+            warpPhaseDegrees = 17.5
+            warpPower = 1.33
+            warpAsymmetry = 0
+            provenance = BlandHawthornGerhard2016 thin Rd2.6kpc and h300pc; old-star warp, hole, arm contrast and truncation assumed
+            sampleCount = 60000
+            sampledLightFraction = 0.2
+            maxSampleLuminositySolar = 8000
+            stellarImportanceExponent = 0.5
+            StellarType
+            {
+                name = MDwarfs
+                numberWeight = 0.77
+                luminositySolar = 0.00837657599
+                radiusSolar = 0.28
+                temperatureKelvin = 3300
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            StellarType
+            {
+                name = KDwarfs
+                numberWeight = 0.14
+                luminositySolar = 0.181025954
+                radiusSolar = 0.7
+                temperatureKelvin = 4500
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            StellarType
+            {
+                name = Solar
+                numberWeight = 0.07
+                luminositySolar = 1
+                radiusSolar = 1
+                temperatureKelvin = 5772
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            StellarType
+            {
+                name = Turnoff
+                numberWeight = 0.018
+                luminositySolar = 2.99532524
+                radiusSolar = 1.5
+                temperatureKelvin = 6200
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            StellarType
+            {
+                name = Giants
+                numberWeight = 0.002
+                luminositySolar = 99.7960939
+                radiusSolar = 18
+                temperatureKelvin = 4300
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            Spectrum
+            {
+                kind = StellarMixture
+                bolometricLuminositySolar = 2.05242008e+10
+                provenance = Global MV=-21.37 V-proxy budget; component split and blackbody population mixture are model assumptions
+            }
+        }
+        Population
+        {
+            name = ThickDisk
+            radialScaleKpc = 2
+            outerRadiusKpc = 18
+            edgeWidthKpc = 2
+            innerHoleKpc = 0.7
+            verticalProfile = Exponential
+            scaleHeightKpc = 0.9
+            flareOnsetKpc = 10
+            flareRatePerKpc = 0.025
+            provenance = Review-inspired h900pc; radial profile and luminosity split assumed
+            sampleCount = 24000
+            sampledLightFraction = 0.15
+            maxSampleLuminositySolar = 8000
+            stellarImportanceExponent = 0.5
+            StellarType
+            {
+                name = MDwarfs
+                numberWeight = 0.83
+                luminositySolar = 0.00740646008
+                radiusSolar = 0.28
+                temperatureKelvin = 3200
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            StellarType
+            {
+                name = KDwarfs
+                numberWeight = 0.12
+                luminositySolar = 0.118445505
+                radiusSolar = 0.65
+                temperatureKelvin = 4200
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            StellarType
+            {
+                name = Turnoff
+                numberWeight = 0.047
+                luminositySolar = 0.620518549
+                radiusSolar = 0.9
+                temperatureKelvin = 5400
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            StellarType
+            {
+                name = Giants
+                numberWeight = 0.003
+                luminositySolar = 60.3704765
+                radiusSolar = 14
+                temperatureKelvin = 4300
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            Spectrum
+            {
+                kind = StellarMixture
+                bolometricLuminositySolar = 3.44308965e+09
+                provenance = Global MV=-21.37 V-proxy budget; component split and blackbody population mixture are model assumptions
+            }
+        }
+        Population
+        {
+            name = YoungDisk
+            radialScaleKpc = 3.5
+            outerRadiusKpc = 19
+            edgeWidthKpc = 2
+            innerHoleKpc = 3
+            verticalProfile = Exponential
+            scaleHeightKpc = 0.077
+            flareProfile = Exponential
+            flareReferenceRadiusKpc = 8.276
+            flareOnsetKpc = 4
+            flareRatePerKpc = 0.285714286
+            arms = ScutumCentaurus, SagittariusCarina, Perseus, NormaOuter, LocalOrion, SagittariusSpur, PerseusBranch
+            interarmFraction = 0.12
+            association = YoungComplexes
+            associationFraction = 0.32
+            warpOnsetKpc = 7.72
+            warpReferenceRadiusKpc = 20
+            warpAmplitudeKpc = 1.6857186
+            warpPhaseDegrees = 17.5
+            warpPower = 1.33
+            warpAsymmetry = 0
+            provenance = Poggio2026 young giant h77pc exponential flare3.5kpc; Chen2019 Cepheid warp; applies tracer geometry to an assumed luminous young population
+            sampleCount = 56000
+            sampledLightFraction = 0.3
+            maxSampleLuminositySolar = 15000
+            stellarImportanceExponent = 0.5
+            StellarType
+            {
+                name = BStars
+                numberWeight = 0.008
+                luminositySolar = 2364.42063
+                radiusSolar = 5
+                temperatureKelvin = 18000
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            StellarType
+            {
+                name = AStars
+                numberWeight = 0.18
+                luminositySolar = 15.2375598
+                radiusSolar = 1.8
+                temperatureKelvin = 8500
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            StellarType
+            {
+                name = FStars
+                numberWeight = 0.4
+                luminositySolar = 2.31585108
+                radiusSolar = 1.2
+                temperatureKelvin = 6500
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            StellarType
+            {
+                name = GStars
+                numberWeight = 0.412
+                luminositySolar = 0.951029816
+                radiusSolar = 1
+                temperatureKelvin = 5700
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            Spectrum
+            {
+                kind = StellarMixture
+                bolometricLuminositySolar = 1.07311259e+10
+                provenance = Global MV=-21.37 V-proxy budget; component split and blackbody population mixture are model assumptions
+            }
+        }
+        Population
+        {
+            name = BoxPeanutBulge
+            profile = SersicLike
+            axesKpc = 0.7, 0.18, 0.44
+            shapeIndex = 1
+            boxiness = 2.7
+            ellipsoidCutoff = 6
+            peanutStrength = 1
+            peanutPeak = 2.14285714
+            peanutWidth = 0.5
+            rotationDegrees = 0, -27, 0
+            provenance = Review e-fold axes .70 .44 .18kpc reordered XYZ(Y vertical); peanut amplitude and shape assumed
+            sampleCount = 20000
+            sampledLightFraction = 0.15
+            maxSampleLuminositySolar = 8000
+            stellarImportanceExponent = 0.5
+            StellarType
+            {
+                name = MDwarfs
+                numberWeight = 0.82
+                luminositySolar = 0.0108355981
+                radiusSolar = 0.3
+                temperatureKelvin = 3400
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            StellarType
+            {
+                name = Solar
+                numberWeight = 0.15
+                luminositySolar = 0.744033824
+                radiusSolar = 0.95
+                temperatureKelvin = 5500
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            StellarType
+            {
+                name = Subgiants
+                numberWeight = 0.027
+                luminositySolar = 2.97872493
+                radiusSolar = 2.3
+                temperatureKelvin = 5000
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            StellarType
+            {
+                name = Giants
+                numberWeight = 0.003
+                luminositySolar = 135.072024
+                radiusSolar = 20
+                temperatureKelvin = 4400
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            Spectrum
+            {
+                kind = StellarMixture
+                bolometricLuminositySolar = 5.8395954e+09
+                provenance = Global MV=-21.37 V-proxy budget; component split and blackbody population mixture are model assumptions
+            }
+        }
+        Population
+        {
+            name = LongThinBar
+            profile = Bar
+            axesKpc = 5, 1, 0.65
+            boxiness = 2
+            shapeIndex = 2
+            verticalProfile = Exponential
+            scaleHeightKpc = 0.18
+            rotationDegrees = 0, -30, 0
+            provenance = Wegg2015 half length5kpc angle30deg exponential vertical h180pc; planar width and Ferrers taper assumed
+            sampleCount = 10000
+            sampledLightFraction = 0.15
+            maxSampleLuminositySolar = 8000
+            stellarImportanceExponent = 0.5
+            StellarType
+            {
+                name = MDwarfs
+                numberWeight = 0.82
+                luminositySolar = 0.0108355981
+                radiusSolar = 0.3
+                temperatureKelvin = 3400
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            StellarType
+            {
+                name = Solar
+                numberWeight = 0.15
+                luminositySolar = 0.744033824
+                radiusSolar = 0.95
+                temperatureKelvin = 5500
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            StellarType
+            {
+                name = Subgiants
+                numberWeight = 0.027
+                luminositySolar = 2.97872493
+                radiusSolar = 2.3
+                temperatureKelvin = 5000
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            StellarType
+            {
+                name = Giants
+                numberWeight = 0.003
+                luminositySolar = 135.072024
+                radiusSolar = 20
+                temperatureKelvin = 4400
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            Spectrum
+            {
+                kind = StellarMixture
+                bolometricLuminositySolar = 2.53049134e+09
+                provenance = Global MV=-21.37 V-proxy budget; component split and blackbody population mixture are model assumptions
+            }
+        }
+        Population
+        {
+            name = SuperthinBar
+            profile = Bar
+            axesKpc = 5, 1, 0.35
+            boxiness = 2
+            shapeIndex = 1.3
+            verticalProfile = Exponential
+            scaleHeightKpc = 0.045
+            innerHoleKpc = 2
+            rotationDegrees = 0, -30, 0
+            provenance = Wegg2015 exponential vertical h45pc; end enhancement and light fraction assumed
+            sampleCount = 4000
+            sampledLightFraction = 0.15
+            maxSampleLuminositySolar = 8000
+            stellarImportanceExponent = 0.5
+            StellarType
+            {
+                name = MDwarfs
+                numberWeight = 0.82
+                luminositySolar = 0.0108355981
+                radiusSolar = 0.3
+                temperatureKelvin = 3400
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            StellarType
+            {
+                name = Solar
+                numberWeight = 0.15
+                luminositySolar = 0.744033824
+                radiusSolar = 0.95
+                temperatureKelvin = 5500
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            StellarType
+            {
+                name = Subgiants
+                numberWeight = 0.027
+                luminositySolar = 2.97872493
+                radiusSolar = 2.3
+                temperatureKelvin = 5000
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            StellarType
+            {
+                name = Giants
+                numberWeight = 0.003
+                luminositySolar = 135.072024
+                radiusSolar = 20
+                temperatureKelvin = 4400
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            Spectrum
+            {
+                kind = StellarMixture
+                bolometricLuminositySolar = 467167632
+                provenance = Global MV=-21.37 V-proxy budget; component split and blackbody population mixture are model assumptions
+            }
+        }
+        Population
+        {
+            name = FaintHalo
+            profile = Halo
+            axesKpc = 25, 15, 25
+            radialScaleKpc = 1.5
+            shapeIndex = 3.5
+            fineIntegration = false
+            provenance = Assumed faint inner stellar halo; not the full circumgalactic or dark matter halo
+            sampleCount = 2000
+            sampledLightFraction = 0.1
+            maxSampleLuminositySolar = 5000
+            stellarImportanceExponent = 0.5
+            StellarType
+            {
+                name = MDwarfs
+                numberWeight = 0.83
+                luminositySolar = 0.00740646008
+                radiusSolar = 0.28
+                temperatureKelvin = 3200
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            StellarType
+            {
+                name = KDwarfs
+                numberWeight = 0.12
+                luminositySolar = 0.118445505
+                radiusSolar = 0.65
+                temperatureKelvin = 4200
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            StellarType
+            {
+                name = Turnoff
+                numberWeight = 0.047
+                luminositySolar = 0.620518549
+                radiusSolar = 0.9
+                temperatureKelvin = 5400
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            StellarType
+            {
+                name = Giants
+                numberWeight = 0.003
+                luminositySolar = 60.3704765
+                radiusSolar = 14
+                temperatureKelvin = 4300
+                provenance = Assumed coarse population bins; L=R^2(T/5772K)^4; not survey-fitted counts
+            }
+            Spectrum
+            {
+                kind = StellarMixture
+                bolometricLuminositySolar = 129115862
+                provenance = Global MV=-21.37 V-proxy budget; component split and blackbody population mixture are model assumptions
+            }
+        }
+        Population
+        {
+            name = UnresolvedHII
+            radialScaleKpc = 3.5
+            outerRadiusKpc = 19
+            edgeWidthKpc = 2
+            innerHoleKpc = 3
+            verticalProfile = Gaussian
+            scaleHeightKpc = 0.025
+            flareOnsetKpc = 7
+            flareRatePerKpc = 1.2
+            arms = ScutumCentaurus, SagittariusCarina, Perseus, NormaOuter, LocalOrion, SagittariusSpur, PerseusBranch
+            interarmFraction = 0.02
+            association = YoungComplexes
+            associationFraction = 0.65
+            warpOnsetKpc = 7.72
+            warpReferenceRadiusKpc = 20
+            warpAmplitudeKpc = 1.6857186
+            warpPhaseDegrees = 17.5
+            warpPower = 1.33
+            warpAsymmetry = 0
+            provenance = Assumed line luminosity and ratios; young-maser thin geometry; shared small associations, not an ionization solution
+            Spectrum
+            {
+                kind = Lines
+                bolometricLuminositySolar = 130000000
+                provenance = Assumed total line budget of order H-alpha from MW star formation; no calibrated nebula census
+                Line
+                {
+                    wavelengthNm = 656.28
+                    sigmaNm = 0.1
+                    relativeLuminosity = 0.62
+                }
+                Line
+                {
+                    wavelengthNm = 658.34
+                    sigmaNm = 0.1
+                    relativeLuminosity = 0.1
+                }
+                Line
+                {
+                    wavelengthNm = 654.8
+                    sigmaNm = 0.1
+                    relativeLuminosity = 0.035
+                }
+                Line
+                {
+                    wavelengthNm = 486.13
+                    sigmaNm = 0.1
+                    relativeLuminosity = 0.1
+                }
+                Line
+                {
+                    wavelengthNm = 500.68
+                    sigmaNm = 0.1
+                    relativeLuminosity = 0.1
+                }
+                Line
+                {
+                    wavelengthNm = 495.89
+                    sigmaNm = 0.1
+                    relativeLuminosity = 0.035
+                }
+                Line
+                {
+                    wavelengthNm = 372.7
+                    sigmaNm = 0.1
+                    relativeLuminosity = 0.01
+                }
+            }
+        }
+        Dust
+        {
+            name = DiffuseISM
+            radialScaleKpc = 3
+            referenceRadiusKpc = 8.276
+            outerRadiusKpc = 20
+            edgeWidthKpc = 2
+            innerHoleKpc = 2.5
+            verticalProfile = Exponential
+            scaleHeightKpc = 0.09
+            flareOnsetKpc = 8
+            flareRatePerKpc = 0.15
+            arms = ScutumCentaurus, SagittariusCarina, Perseus, NormaOuter, LocalOrion, SagittariusSpur, PerseusBranch
+            interarmFraction = 0.3
+            cloudScaleKpc = 0.8
+            filamentScaleKpc = 0.2
+            smallScaleKpc = 0.05
+            structureStrength = 1.1
+            seed = 985123
+            warpOnsetKpc = 7.72
+            warpReferenceRadiusKpc = 20
+            warpAmplitudeKpc = 1.6857186
+            warpPhaseDegrees = 17.5
+            warpPower = 1.33
+            warpAsymmetry = 0
+            provenance = Procedural correlated ISM; density normalization and morphology assumed; Draine Rv3.1 optical curve shape and albedo
+            Cavity
+            {
+                positionKpc = 8.276, 0.0208, 0
+                axesKpc = 0.1, 0.08, 0.12
+                remainingFraction = 0.08
+                edgeFraction = 0.25
+                provenance = Illustrative approximately100pc Local Bubble cavity, not imported measured boundaries
+            }
+            SpectralOptics
+            {
+                provenance = Draine2003 MW Rv3.1 table; Cext/H normalized to assumed kappa547nm=0.7 per kpc at reference radius; HG approximation
+                Point
+                {
+                    wavelengthNm = 398.107
+                    extinctionPerKpc = 1.00870014
+                    albedo = 0.6546
+                    asymmetry = 0.5699
+                }
+                Point
+                {
+                    wavelengthNm = 407.38
+                    extinctionPerKpc = 0.986278157
+                    albedo = 0.6573
+                    asymmetry = 0.5693
+                }
+                Point
+                {
+                    wavelengthNm = 416.869
+                    extinctionPerKpc = 0.963711511
+                    albedo = 0.6601
+                    asymmetry = 0.5685
+                }
+                Point
+                {
+                    wavelengthNm = 426.58
+                    extinctionPerKpc = 0.941000207
+                    albedo = 0.6627
+                    asymmetry = 0.5674
+                }
+                Point
+                {
+                    wavelengthNm = 436.516
+                    extinctionPerKpc = 0.918288903
+                    albedo = 0.6653
+                    asymmetry = 0.5661
+                }
+                Point
+                {
+                    wavelengthNm = 446.684
+                    extinctionPerKpc = 0.895722257
+                    albedo = 0.6676
+                    asymmetry = 0.5645
+                }
+                Point
+                {
+                    wavelengthNm = 457.088
+                    extinctionPerKpc = 0.873155611
+                    albedo = 0.6697
+                    asymmetry = 0.5626
+                }
+                Point
+                {
+                    wavelengthNm = 467.735
+                    extinctionPerKpc = 0.850878281
+                    albedo = 0.6716
+                    asymmetry = 0.5604
+                }
+                Point
+                {
+                    wavelengthNm = 478.63
+                    extinctionPerKpc = 0.828745609
+                    albedo = 0.6731
+                    asymmetry = 0.5579
+                }
+                Point
+                {
+                    wavelengthNm = 489.779
+                    extinctionPerKpc = 0.806757595
+                    albedo = 0.6744
+                    asymmetry = 0.5552
+                }
+                Point
+                {
+                    wavelengthNm = 501.187
+                    extinctionPerKpc = 0.785058896
+                    albedo = 0.6754
+                    asymmetry = 0.5522
+                }
+                Point
+                {
+                    wavelengthNm = 512.861
+                    extinctionPerKpc = 0.763360198
+                    albedo = 0.6762
+                    asymmetry = 0.5489
+                }
+                Point
+                {
+                    wavelengthNm = 524.807
+                    extinctionPerKpc = 0.741950816
+                    albedo = 0.6768
+                    asymmetry = 0.5454
+                }
+                Point
+                {
+                    wavelengthNm = 537.032
+                    extinctionPerKpc = 0.72083075
+                    albedo = 0.6772
+                    asymmetry = 0.5415
+                }
+                Point
+                {
+                    wavelengthNm = 549.541
+                    extinctionPerKpc = 0.7
+                    albedo = 0.6774
+                    asymmetry = 0.5374
+                }
+                Point
+                {
+                    wavelengthNm = 562.341
+                    extinctionPerKpc = 0.679458566
+                    albedo = 0.6774
+                    asymmetry = 0.533
+                }
+                Point
+                {
+                    wavelengthNm = 575.44
+                    extinctionPerKpc = 0.659351106
+                    albedo = 0.6772
+                    asymmetry = 0.5283
+                }
+                Point
+                {
+                    wavelengthNm = 588.844
+                    extinctionPerKpc = 0.639532961
+                    albedo = 0.6769
+                    asymmetry = 0.5233
+                }
+                Point
+                {
+                    wavelengthNm = 602.56
+                    extinctionPerKpc = 0.620148791
+                    albedo = 0.6763
+                    asymmetry = 0.5181
+                }
+                Point
+                {
+                    wavelengthNm = 616.595
+                    extinctionPerKpc = 0.601053937
+                    albedo = 0.6755
+                    asymmetry = 0.5126
+                }
+                Point
+                {
+                    wavelengthNm = 630.958
+                    extinctionPerKpc = 0.582248398
+                    albedo = 0.6745
+                    asymmetry = 0.5069
+                }
+                Point
+                {
+                    wavelengthNm = 645.654
+                    extinctionPerKpc = 0.563876834
+                    albedo = 0.6734
+                    asymmetry = 0.501
+                }
+                Point
+                {
+                    wavelengthNm = 660.694
+                    extinctionPerKpc = 0.545794586
+                    albedo = 0.6721
+                    asymmetry = 0.4949
+                }
+                Point
+                {
+                    wavelengthNm = 676.083
+                    extinctionPerKpc = 0.528146311
+                    albedo = 0.6707
+                    asymmetry = 0.4886
+                }
+                Point
+                {
+                    wavelengthNm = 691.831
+                    extinctionPerKpc = 0.510932011
+                    albedo = 0.6691
+                    asymmetry = 0.4821
+                }
+                Point
+                {
+                    wavelengthNm = 707.946
+                    extinctionPerKpc = 0.494151684
+                    albedo = 0.6672
+                    asymmetry = 0.4754
+                }
+            }
+        }
+    }
+}

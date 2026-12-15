@@ -13,7 +13,7 @@ namespace GalacticDisk
     /// and patched by ModuleManager.
     /// </summary>
     [KSPAddon(KSPAddon.Startup.SpaceCentre, false)]
-    public class GalacticDiskGenerator : MonoBehaviour
+    public partial class GalacticDiskGenerator : MonoBehaviour
     {
         private static GalacticDiskGenerator instance;
 
@@ -59,8 +59,13 @@ namespace GalacticDisk
         /// <summary> Load all disk definitions </summary>
         internal void LoadDefinitions()
         {
+            if(IsDefinitionLoading){if(loadingOwner!=this)throw new InvalidOperationException("Another disk batch is still loading.");CancelDefinitionLoading();}
             var loadTimer = System.Diagnostics.Stopwatch.StartNew();
+            DiskCachePolicy.Configure(GameDatabase.Instance.GetConfigNodes(DiskCachePolicy.NodeName));
+            if(TryBeginBackgroundLoading())return;
             int initialBuilds = GalaxyCloudCache.BuildCount, initialHits = GalaxyCloudCache.HitCount, loaded = 0;
+            int diskCloudHits=LegacyBakeCache.CloudHits,diskStarHits=LegacyBakeCache.StarHits,diskStructureHits=LegacyBakeCache.StructureHits,meshHits=LegacyStarMeshCache.Hits;
+            int particleHits=ParticleBakeCache.Hits;
             // List of definition config nodes
             List<ConfigNode> definitions = new List<ConfigNode>(GameDatabase.Instance.GetConfigNodes("GalacticDiskDefinition"));
             definitions.AddRange(GameDatabase.Instance.GetConfigNodes(RingConfig.NodeName));
@@ -86,7 +91,13 @@ namespace GalacticDisk
                     continue;
                 }
 
-                GalaxyConfig config = GalaxyConfig.FromConfigNode(node);
+                GalaxyConfig config;
+                try { config = GalaxyConfig.FromConfigNode(node); }
+                catch (Exception error)
+                {
+                    Debug.LogError("[GalacticDisk] Invalid definition for '"+parent+"', skipping: "+error.Message);
+                    continue;
+                }
 
                 // Create the GalacticDisk disk object
                 GameObject go = new GameObject
@@ -118,10 +129,13 @@ namespace GalacticDisk
             Debug.Log("[GalacticDisk] Loaded " + loaded + " disks in " + loadTimer.Elapsed.TotalSeconds.ToString("F2", System.Globalization.CultureInfo.InvariantCulture) +
                 " s; generated " + (GalaxyCloudCache.BuildCount - initialBuilds) + " cloud fields, reused " + (GalaxyCloudCache.HitCount - initialHits) +
                 "; active cloud textures: " + (GalaxyCloudCache.TextureBytes / (1024.0 * 1024.0)).ToString("F1", System.Globalization.CultureInfo.InvariantCulture) + " MiB.");
+            if(LegacyBakeCache.CloudHits!=diskCloudHits||LegacyBakeCache.StarHits!=diskStarHits||LegacyBakeCache.StructureHits!=diskStructureHits||LegacyStarMeshCache.Hits!=meshHits)Debug.Log("[GalacticDisk] Legacy disk-cache hits: clouds="+(LegacyBakeCache.CloudHits-diskCloudHits)+", stars="+(LegacyBakeCache.StarHits-diskStarHits)+", profiles="+(LegacyBakeCache.StructureHits-diskStructureHits)+"; shared star-mesh reuses="+(LegacyStarMeshCache.Hits-meshHits)+".");
+            if(ParticleBakeCache.Hits!=particleHits)Debug.Log("[GalacticDisk] Particle disk-cache hits: "+(ParticleBakeCache.Hits-particleHits)+".");
         }
 
         public void OnDestroy()
         {
+            CancelDefinitionLoading();
             // Log singleton destruction
             Debug.Log($"[GalacticDisk] OnDestroy() called on instance id {GetInstanceID()}, scene {HighLogic.LoadedScene}");
 
@@ -245,6 +259,7 @@ namespace GalacticDisk
             Material material = null;
             Texture2D texture = null;
             VolumetricDiskRenderer volume = null;
+            PhysicalDiskRenderer physical = null;
             StableParticleRenderer stableParticles = null;
             try
             {
@@ -256,8 +271,12 @@ namespace GalacticDisk
                 // Set up disk
                 if (config.renderMode == DiskRenderMode.Volumetric)  // Set up volumetric disk
                 {
-                    volume = staged.AddComponent<VolumetricDiskRenderer>();
-                    volume.Initialize(config);
+                    if(config.volume.rendererVersion==3)
+                    {
+                        if(config.physical==null)throw new ArgumentException("V3 requires a PhysicalGalaxy node.");
+                        physical=staged.AddComponent<PhysicalDiskRenderer>();physical.Initialize(config);
+                    }
+                    else {volume = staged.AddComponent<VolumetricDiskRenderer>();volume.Initialize(config);}
                 }
                 else  // Set up particle disk
                 {
@@ -305,9 +324,10 @@ namespace GalacticDisk
                     ps.Pause(true);
 
                     // Generate and add particles
-                    particles = GenerateGalaxy(ps, config);
+                    string sharedMeshKey;
+                    particles = ParticleBakeCache.Generate(ps, config, out sharedMeshKey);
                     stableParticles = staged.AddComponent<StableParticleRenderer>();
-                    try { stableParticles.Initialize(config, particles, texture, material.color, renderer); }
+                    try { stableParticles.Initialize(config, particles, texture, material.color, renderer, sharedMeshKey); }
                     catch (Exception error) when (error is System.IO.FileNotFoundException || error is InvalidOperationException)
                     {
                         stableParticles.DisposeResources();
@@ -324,6 +344,7 @@ namespace GalacticDisk
                 owner.orbitBody = HighLogic.LoadedScene == GameScenes.MAINMENU || FlightGlobals.Bodies == null ? null : FlightGlobals.GetBodyByName(config.planet);
                 owner.renderRoot = staged;
                 owner.volume = volume;
+                owner.physical = physical;
                 owner.stableParticles = stableParticles;
                 owner.ps = ps;
                 owner.psR = renderer;
@@ -336,13 +357,15 @@ namespace GalacticDisk
                 volume?.UpdateMatrices();
 
                 // Log creation
-                Debug.Log($"[GalacticDisk] Applied {config.renderMode} disk renderer to {config.planet} with {config.starCount} stars; rotationPeriod={config.rotationPeriod.ToString("R", System.Globalization.CultureInfo.InvariantCulture)}, inheritBodyRotation={config.inheritBodyRotation}.");
+                int displayedCount=physical!=null?(physical.Stars==null?0:physical.Stars.samples.Length):config.starCount;
+                Debug.Log($"[GalacticDisk] Applied {config.renderMode} disk renderer to {config.planet} with {displayedCount} "+(physical!=null?"weighted stellar samples":"stars")+$"; rotationPeriod={config.rotationPeriod.ToString("R", System.Globalization.CultureInfo.InvariantCulture)}, inheritBodyRotation={config.inheritBodyRotation}.");
             }
             catch
             {
                 // Dispose of everything if creation fails
                 staged.SetActive(false);
                 volume?.DisposeResources();
+                physical?.DisposeResources();
                 stableParticles?.DisposeResources();
                 GalacticDiskObject.Release(staged);
                 GalacticDiskObject.Release(material);
@@ -366,6 +389,7 @@ namespace GalacticDisk
         /// <summary> Create or update disk at body with config, used by Apply in GUI </summary>
         internal static void ApplyDisk(CelestialBody body, GalaxyConfig config)
         {
+            if(IsDefinitionLoading)throw new InvalidOperationException("Wait for the initial disk batch to finish loading before applying edits.");
             if (body?.scaledBody == null || instance == null) return;
 
             config.planet = body.name;
@@ -402,6 +426,7 @@ namespace GalacticDisk
         /// <summary> Remove the loaded disk from a body, used by Remove all disks in GUI </summary>
         internal static void RemoveDisk(string planetName)
         {
+            if(IsDefinitionLoading)throw new InvalidOperationException("Wait for the initial disk batch to finish loading before removing disks.");
             if (string.IsNullOrEmpty(planetName)) return;
             appliedConfigs.Remove(planetName);
             int removed = DiskSceneCache.RemoveBody(planetName);
@@ -415,6 +440,11 @@ namespace GalacticDisk
 
         /// <summary> Generate particles for a particle system with the provided <see cref="GalaxyConfig"/> </summary>
         public static ParticleSystem.Particle[] GenerateGalaxy(ParticleSystem ps, GalaxyConfig c)
+        {
+            string unused;return ParticleBakeCache.Generate(ps,c,out unused);
+        }
+
+        internal static ParticleSystem.Particle[] GenerateGalaxyUncached(ParticleSystem ps, GalaxyConfig c)
         {
             // Particles to output
             ParticleSystem.Particle[] particles = new ParticleSystem.Particle[c.starCount];

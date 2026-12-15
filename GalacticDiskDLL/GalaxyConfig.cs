@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using System;
 using UnityEngine;
 using System.IO;
 
@@ -11,6 +12,8 @@ namespace GalacticDisk
         public string planet;
         /// <summary> Silently skip definitions whose parent body is unavailable. </summary>
         public bool silenceNoBodyError = false;
+        public bool cacheToDisk = false;
+        public bool useParticleSeed = false;
         public bool randomMainMenuDisk = false;
         public float mainMenuScale = 1f;
         public Vector3 mainMenuPosition = Vector3.zero;
@@ -19,6 +22,7 @@ namespace GalacticDisk
         public DiskRenderMode renderMode = DiskRenderMode.Particles;
         /// <summary> <see cref="GalaxySettings"/> used to configure the volumetric render </summary>
         public GalaxySettings volume = new GalaxySettings();
+        public PhysicalGalaxyConfig physical;
         /// <summary> Is the disk a ring </summary>
         public bool isRing;
         /// <summary> Inner radius only used for rings </summary>
@@ -107,7 +111,7 @@ namespace GalacticDisk
         internal GalaxyConfig Copy()
         {
             var copy = (GalaxyConfig)MemberwiseClone();
-            copy.volume = volume.Snapshot(); return copy;
+            copy.volume = volume.Snapshot(); copy.physical=physical?.Snapshot(); return copy;
         }
 
         public static GalaxyConfig FromConfigNode(ConfigNode node)
@@ -117,6 +121,8 @@ namespace GalacticDisk
 
             c.planet = GetString(node, "planet", c.planet);
             c.silenceNoBodyError = GetBool(node, "silenceNoBodyError", c.silenceNoBodyError);
+            c.cacheToDisk = GetBool(node, "cacheToDisk", false);
+            c.useParticleSeed = GetBool(node, "useParticleSeed", false);
             c.randomMainMenuDisk = GetBool(node, "randomMainMenuDisk", c.randomMainMenuDisk);
             c.mainMenuScale = GetFloat(node, "mainMenuScale", c.mainMenuScale);
             c.mainMenuPosition = GetVector(node, "mainMenuPosition", c.mainMenuPosition);
@@ -166,11 +172,11 @@ namespace GalacticDisk
                 c.colorInterarm = GetColor(node, "color2", c.colorInterarm);
                 Debug.LogWarning("[GalacticDisk] Config field 'color2' is obsolete — use colorInterarm instead. Using it as the default for now.");
             }
-            c.colorBulge = GetColor(node, "colorBulge", c.colorBulge);
-            c.colorArms = GetColor(node, "colorArms", c.colorArms);
-            c.colorInterarm = GetColor(node, "colorInterarm", c.colorInterarm);
+            if(c.volume.rendererVersion!=3 || node.HasValue("colorBulge"))c.colorBulge = GetColor(node, "colorBulge", c.colorBulge);
+            if(c.volume.rendererVersion!=3 || node.HasValue("colorArms"))c.colorArms = GetColor(node, "colorArms", c.colorArms);
+            if(c.volume.rendererVersion!=3 || node.HasValue("colorInterarm"))c.colorInterarm = GetColor(node, "colorInterarm", c.colorInterarm);
 
-            c.armHighlightColor = GetColor(node, "armHighlightColor", c.armHighlightColor);
+            if(c.volume.rendererVersion!=3 || node.HasValue("armHighlightColor"))c.armHighlightColor = GetColor(node, "armHighlightColor", c.armHighlightColor);
             c.armHighlightChance = GetFloat(node, "armHighlightChance", c.armHighlightChance);
 
             c.rotationX = GetFloat(node, "rotationX", c.rotationX);
@@ -199,6 +205,10 @@ namespace GalacticDisk
             c.objectScale = GetFloat(node, "objectScale", c.objectScale);
             c.renderScale = GetFloat(node, "renderScale", c.renderScale);
 
+            ConfigNode model=node.GetNode(PhysicalGalaxyConfig.NodeName);
+            if(model!=null)c.physical=PhysicalGalaxyConfig.Read(model);
+            if(c.volume.rendererVersion==3 && (c.renderMode!=DiskRenderMode.Volumetric || c.physical==null))
+                throw new ArgumentException("rendererVersion = 3 requires renderMode = Volumetric and a PhysicalGalaxy node.");
             return c;
         }
 

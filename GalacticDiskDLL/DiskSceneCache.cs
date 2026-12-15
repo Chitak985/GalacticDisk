@@ -17,6 +17,9 @@ namespace GalacticDisk
         private static readonly Dictionary<Transform, Record> byTransform = new Dictionary<Transform, Record>();
         private static GameObject container;
         private static bool subscribed, changingScene, needsBinding, clearing;
+        private static bool visibilityHeld;
+        internal static bool VisibilityHeld {get{return visibilityHeld;}}
+        internal static void HoldVisibility(bool value){visibilityHeld=value;if(container!=null)container.SetActive(SceneReady&&!visibilityHeld);}
         private static GameScenes currentScene;
         private static int healthFrames, bindingFrames;
         // KSP's EventData inspects Delegate.Target.GetType(); static callbacks have no target.
@@ -39,7 +42,7 @@ namespace GalacticDisk
                     if (Application.isPlaying) UnityEngine.Object.DontDestroyOnLoad(container);
                     currentScene = HighLogic.LoadedScene;
                     SceneReady = !changingScene && IsUsable(currentScene);
-                    container.SetActive(SceneReady);
+                    container.SetActive(SceneReady&&!visibilityHeld);
                 }
                 if (!subscribed)
                 {
@@ -145,7 +148,7 @@ namespace GalacticDisk
             }
             byTransform.Clear();
             foreach (Record record in records) if (record.root != null) byTransform[record.root.transform] = record;
-            SceneReady = true; container.SetActive(true);
+            SceneReady = true; container.SetActive(!visibilityHeld);
             foreach (Record record in records)
                 if (record.owner != null && record.root.activeInHierarchy && record.owner.ps != null &&
                     record.config.starCount > 0 && record.owner.ps.particleCount == 0) record.owner.UpdateDisk();
@@ -183,7 +186,7 @@ namespace GalacticDisk
                 GameEvents.onLevelWasLoaded.Remove(sceneEvents.Loaded); subscribed = false;
                 GameEvents.onLevelWasLoadedGUIReady.Remove(sceneEvents.Loaded);
             }
-            changingScene = needsBinding = false; healthFrames = bindingFrames = 0;
+            changingScene = needsBinding = visibilityHeld = false; healthFrames = bindingFrames = 0;
             clearing = false;
         }
     }

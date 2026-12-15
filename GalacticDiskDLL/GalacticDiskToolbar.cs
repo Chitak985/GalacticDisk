@@ -50,6 +50,8 @@ namespace GalacticDisk
         ///// Config fields stored as strings and booleans /////
         private string starCount = "50000";
         private bool silenceNoBodyError = false;
+        private bool cacheToDisk = false;
+        private bool useParticleSeed = false;
         private bool randomMainMenuDisk = false, showMainMenu;
         private string mainMenuScale = "1", mainMenuPosition = "0, 0, 0", mainMenuRotation = "0, 0, 0";
         private string galaxyRadius = "100";
@@ -155,6 +157,7 @@ namespace GalacticDisk
         private void DrawWindow(int id)
         {
             GUILayout.BeginVertical();
+            if(GalacticDiskGenerator.IsDefinitionLoading)GUILayout.Label(GalacticDiskGenerator.LoadingStatus);
             windowScroll = GUILayout.BeginScrollView(windowScroll, false, true, GUILayout.Height(windowRect.height - 32f));
 
             if (!IsUsableScene())
@@ -195,6 +198,8 @@ namespace GalacticDisk
             if (showBasic)
             {
                 silenceNoBodyError = GUILayout.Toggle(silenceNoBodyError, " Silently skip if the parent body is missing");
+                cacheToDisk = GUILayout.Toggle(cacheToDisk, " Cache particle / V1/V2 data on disk");
+                if(!isRing && renderMode==DiskRenderMode.Particles)useParticleSeed=GUILayout.Toggle(useParticleSeed," Use configured seed for particle layout");
                 starCount = LabeledField(isRing ? "Particle count" : "Star count", starCount);
                 if (isRing) innerRingRadius = LabeledField("Inner ring radius", innerRingRadius);
                 galaxyRadius = LabeledField(isRing ? "Ring radius" : "Galaxy radius", galaxyRadius);
@@ -476,6 +481,7 @@ namespace GalacticDisk
             StringBuilder text = new StringBuilder((isRing ? RingConfig.NodeName : "GalacticDiskDefinition") + "\n{\n");
             foreach (KeyValuePair<string,string> entry in CaptureFieldValues())
                 text.Append("    ").Append(entry.Key).Append(" = ").Append(entry.Value).Append('\n');
+            if (!isRing && physicalFields != null) text.Append(physicalFields.Export());
             configText = text.Append('}').ToString();
         }
 
@@ -525,11 +531,12 @@ namespace GalacticDisk
             StringBuilder fingerprint = new StringBuilder(isRing ? "Ring\n" : "Galaxy\n");
             foreach (KeyValuePair<string,string> entry in inputs)
                 fingerprint.Append(entry.Key).Append('=').Append(entry.Value).Append('\n');
+            if (!isRing && physicalFields != null) fingerprint.Append(physicalFields.Export());
             string current = fingerprint.ToString();
             if (lastFieldFingerprint != current || fieldValidation == null)
             {
                 if (lastFieldFingerprint != null) operationMessage = "";
-                fieldValidation = ConfigEditor.ReadValues(isRing, inputs, true);
+                fieldValidation = ConfigEditor.ReadValues(isRing, inputs, true, physical: isRing ? null : physicalFields);
                 lastFieldFingerprint = current; changed = true;
             }
             if (!changed) return;
@@ -580,6 +587,8 @@ namespace GalacticDisk
                 "{\n" +
                 $"    planet = {planetName}\n" +
                 $"    silenceNoBodyError = {VolumeConfig.Format(cfg.silenceNoBodyError)}\n" +
+                $"    cacheToDisk = {VolumeConfig.Format(cfg.cacheToDisk)}\n" +
+                $"    useParticleSeed = {VolumeConfig.Format(cfg.useParticleSeed)}\n" +
                 $"    randomMainMenuDisk = {VolumeConfig.Format(cfg.randomMainMenuDisk)}\n" +
                 $"    mainMenuScale = {VolumeConfig.Format(cfg.mainMenuScale)}\n" +
                 $"    mainMenuPosition = {VolumeConfig.Format(cfg.mainMenuPosition)}\n" +
@@ -620,18 +629,23 @@ namespace GalacticDisk
                 $"    usesTexture = {VolumeConfig.Format(cfg.usesTexture)}\n" +
                 $"    texturePath = {cfg.texturePath}\n" +
                 DistantGalaxy.Export(cfg) + VolumeConfig.Export(cfg, true) +
+                (cfg.physical == null ? "" : cfg.physical.Export()) +
                 "}";
         }
 
         // Fills every editable field from an existing config — the reverse of
         // BuildConfigFromFields — so "Load" can pull a disk's current values in
         // instead of the user re-typing everything from scratch.
+        private PhysicalGalaxyConfig physicalFields;
         private void PopulateFieldsFromConfig(GalaxyConfig cfg)
         {
+            physicalFields = cfg.physical?.Snapshot();
             operationMessage = "";
             lastFieldFingerprint = null;
             isRing = cfg.isRing;
             silenceNoBodyError = cfg.silenceNoBodyError;
+            cacheToDisk = cfg.cacheToDisk;
+            useParticleSeed = cfg.useParticleSeed;
             randomMainMenuDisk = cfg.randomMainMenuDisk;
             mainMenuScale = VolumeConfig.Format(cfg.mainMenuScale);
             mainMenuPosition = VolumeConfig.Format(cfg.mainMenuPosition);
@@ -711,6 +725,7 @@ namespace GalacticDisk
         // has no disk yet — there's nothing to load in that case.
         private void LoadSelectedDisk()
         {
+            if(GalacticDiskGenerator.IsDefinitionLoading){operationMessage=GalacticDiskGenerator.LoadingStatus;return;}
             CelestialBody body = GetSelectedBody();
             if (body == null) return;
 
@@ -733,6 +748,7 @@ namespace GalacticDisk
         // preview objects; this is the real disk, updated live.
         private void Apply()
         {
+            if(GalacticDiskGenerator.IsDefinitionLoading){operationMessage=GalacticDiskGenerator.LoadingStatus;return;}
             CelestialBody body = GetSelectedBody();
             if (body == null) return;
 
@@ -757,6 +773,7 @@ namespace GalacticDisk
 
         private void RemoveDisks()
         {
+            if(GalacticDiskGenerator.IsDefinitionLoading){operationMessage=GalacticDiskGenerator.LoadingStatus;return;}
             CelestialBody body = GetSelectedBody();
             if (body == null) return;
 

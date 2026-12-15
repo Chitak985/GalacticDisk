@@ -22,6 +22,8 @@ namespace GalacticDisk
         /// <returns>Array of <see cref="GalaxyStar"/> stars that make up the disk/ring.</returns>
         /// </summary>
         public static GalaxyStar[] Generate(GalaxySettings settings, GalaxyCloudField cloudField)
+        { return Generate(settings,cloudField,null); }
+        internal static GalaxyStar[] Generate(GalaxySettings settings, GalaxyCloudField cloudField, System.Action check)
         {
             // Get a random generator that uses the specified seed
             System.Random random = new System.Random(settings.seed);
@@ -35,6 +37,7 @@ namespace GalacticDisk
             // Generate the star particles
             for (int i = 0; i < particles.Length; i++)
             {
+                if((i&255)==0)check?.Invoke();
                 // Is the particle part of the bulge
                 bool bulge = Next(random) < settings.bulgeFraction;
                 // Is the particle part of an arm

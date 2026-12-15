@@ -14,7 +14,7 @@ using UnityEngine.SceneManagement;
 public static class SceneCacheChecks
 {
     private const string Key = "GalacticDisk.SceneCacheChecks";
-    private static int stage, checks, lastFrame = -1, waitUntil, builds;
+    private static int stage, checks, lastFrame = -1, waitUntil, builds, physicalBuilds,stellarBuilds;
     private static Scene firstScene, secondScene;
     private static AsyncOperation unloading;
     private static GalacticDiskGenerator manager;
@@ -31,6 +31,12 @@ public static class SceneCacheChecks
     }
     public static void Begin()
     {
+        Begin(false);
+    }
+    public static void BeginCached() { Begin(true); }
+    private static void Begin(bool cached)
+    {
+        SessionState.SetBool(Key+".cached",cached);
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         SessionState.SetBool(Key,true); SessionState.SetString(Key+".error",""); EditorApplication.isPlaying = true;
     }
@@ -53,9 +59,9 @@ public static class SceneCacheChecks
         {
             string error = SessionState.GetString(Key+".error",""); SessionState.SetBool(Key,false);
             Directory.CreateDirectory("SceneCacheVerification");
-            File.WriteAllText("SceneCacheVerification/SceneCache.txt",error.Length == 0 ?
+            File.WriteAllText("SceneCacheVerification/"+(SessionState.GetBool(Key+".cached",false)?"SceneCachedLegacy.txt":"SceneCache.txt"),error.Length == 0 ?
                 "PASS - Unity "+Application.unityVersion+"; "+checks+" checks.\n" +
-                "All fields eager before any rendering camera exists. Galaxy, particle and ring layers\n" +
+                "All fields eager before any rendering camera exists. V1/V2/V3, particle and ring layers\n" +
                 "retain the same root, renderer, mesh, material and texture instances across real scene unloads\n" +
                 "and Resources.UnloadUnusedAssets. Missing/replaced bodies rebind without regeneration.\n" +
                 "Images remain equivalent, anchors sync before rendering, non-game scenes hide disks,\n" +
@@ -73,9 +79,11 @@ public static class SceneCacheChecks
         {
             if(stage == 0)
             {
-                disks = DiskSceneCache.GetDisks(body.name); Check(disks.Length == 3,"Multiple definitions stay distinct");
+                disks = DiskSceneCache.GetDisks(body.name); Check(disks.Length == 4,"Multiple definitions stay distinct");
                 Check(GalaxyCloudCache.PendingCount == 0 && GalaxyCloudCache.ActiveCount == 2,"All volumetric fields generated without a camera");
                 builds = GalaxyCloudCache.BuildCount;
+                physicalBuilds=PhysicalGalaxyCache.Builds;Check(PhysicalGalaxyCache.Count==1,"V3 physical field eagerly generated without a camera");
+                stellarBuilds=PhysicalStellarCache.Builds;Check(PhysicalStellarCache.Count==1,"Stellar partition and meshes eagerly generated without a camera");
                 Save((UnityEngine.Object)typeof(GalaxyDetailNoise).GetField("texture",BindingFlags.Static|BindingFlags.NonPublic).GetValue(null));
                 foreach(var cached in disks) if(cached.volume!=null && cached.config.volume.rendererVersion==2)
                     Save(((GalaxyStructureField.Entry)Get(cached.volume,"structureField")).texture);
@@ -89,11 +97,19 @@ public static class SceneCacheChecks
                     Save(disk.gameObject); Save(disk.renderRoot);
                     foreach(var filter in disk.GetComponentsInChildren<MeshFilter>(true)) Save(filter.sharedMesh);
                     foreach(var renderer in disk.GetComponentsInChildren<Renderer>(true)) Save(renderer.sharedMaterial);
+                    if(disk.stableParticles!=null)foreach(var mesh in (List<Mesh>)Get(disk.stableParticles,"meshes"))Save(mesh);
                     if(disk.volume != null) Save(((GalaxyCloudField)Get(disk.volume,"cloudField")).texture);
+                    if(disk.physical!=null)
+                    {
+                        Save(disk.physical.Field.emission);Save(disk.physical.Field.extinction);Save(disk.physical.Field.scattering);Save(disk.physical.Field.illumination);
+                        foreach(var local in disk.physical.Field.localVolumes){Save(local.extinction);Save(local.scattering);Save(local.illumination);}
+                        Save((UnityEngine.Object)Get(disk.physical,"cube"));Save((UnityEngine.Object)Get(disk.physical,"volume"));Save((UnityEngine.Object)Get(disk.physical,"composite"));
+                        if(disk.physical.Stars!=null){Save(disk.physical.Stars.partition);foreach(var mesh in disk.physical.Stars.meshes)Save(mesh);Save((UnityEngine.Object)Get(disk.physical,"stellarMaterial"));}
+                    }
                     Save(disk.ownedTexture);
                 }
                 camera = CameraAt(body); reference = Capture(camera,"Before.png");
-                Check(camera.GetCommandBuffers(DiskRenderOrder.DrawEvent).Length == 3,"All layers draw before the transition");
+                Check(camera.GetCommandBuffers(DiskRenderOrder.DrawEvent).Length == 4,"All layers draw before the transition");
                 GameEvents.onGameSceneLoadRequested.Fire(GameScenes.FLIGHT); HighLogic.LoadedScene = GameScenes.FLIGHT;
                 Check(camera.GetCommandBuffers(DiskRenderOrder.DrawEvent).Length == 0,"Transition releases old camera bindings");
                 secondScene = SceneManager.CreateScene("GalacticDisk cache scene B"); SceneManager.SetActiveScene(secondScene);
@@ -118,6 +134,8 @@ public static class SceneCacheChecks
                 GameEvents.onLevelWasLoadedGUIReady.Fire(GameScenes.FLIGHT);
                 foreach(var disk in disks) { disk.LateUpdate(); Check(disk.gameObject.activeInHierarchy && disk.orbitBody == body,"Cached layer rebinds to the replacement body"); }
                 Alive(); Check(GalaxyCloudCache.BuildCount == builds,"Scene rebind did not regenerate textures");
+                Check(PhysicalGalaxyCache.Builds==physicalBuilds,"V3 rebind did not regenerate the physical model");
+                Check(PhysicalStellarCache.Builds==stellarBuilds,"V3 rebind did not regenerate stellar meshes or light partition");
                 foreach(var disk in disks) if(disk.ps != null) Check(disk.ps.particleCount == disk.config.starCount,"Cached native particles are restored before rendering");
                 camera = CameraAt(body); var after = Capture(camera,"After.png");
                 Check(Difference(reference,after) < Math.Max(10,ParticleRenderingChecks.Brightness(reference)/10000),"Rebound rendering matches the original view");
@@ -142,6 +160,9 @@ public static class SceneCacheChecks
                 Check(DiskSceneCache.Count == 0 && GalaxyCloudCache.ActiveCount == 0 && GalaxyCloudCache.PendingCount == 0,"Remove releases every cached layer for the body");
                 Check(GalaxyDetailNoise.Users == 0,"Remove releases cached version 2 detail");
                 Check(GalaxyStructureField.ActiveCount == 0,"Remove releases cached version 2 light profiles");
+                Check(PhysicalGalaxyCache.Count==0,"Remove releases cached V3 physical textures");
+                Check(PhysicalStellarCache.Count==0,"Remove releases cached V3 stellar meshes and partition texture");
+                Check(LegacyStarMeshCache.Count==0,"Remove releases all shared legacy/particle meshes");
                 Check(camera.GetCommandBuffers(DiskRenderOrder.DrawEvent).Length == 0,"Remove releases camera commands");
                 UnityEngine.Object.Destroy(manager.gameObject); stage = 5; waitUntil = Time.frameCount+2; return;
             }
@@ -160,12 +181,19 @@ public static class SceneCacheChecks
         foreach(bool volume in new[] { true,false })
         {
             var node = new ConfigNode("GalacticDiskDefinition"); node.AddValue("planet",name); node.AddValue("renderMode",volume?"Volumetric":"Particles");
-            node.AddValue("starCount",512); node.AddValue("cloudResolution",64); node.AddValue("enableDustClouds",false); node.AddValue("enableStarFormation",false);
-            if (volume) { node.AddValue("rendererVersion",2); node.AddValue("enableDustClouds",true); node.AddValue("dustCloudCount",12); }
+            node.AddValue("starCount",512); node.AddValue("cloudResolution",64); node.AddValue("enableDustClouds",volume); node.AddValue("enableStarFormation",false);
+            if(SessionState.GetBool(Key+".cached",false)){node.AddValue("cacheToDisk",true);if(!volume)node.AddValue("useParticleSeed",true);}
+            if (volume) { node.AddValue("rendererVersion",2); node.AddValue("dustCloudCount",12); }
             node.AddValue("renderScale",1e5f); GameDatabase.Instance.nodes.Add(node);
         }
+        var physical=new PhysicalGalaxyConfig{resolution=new Vector3(16,16,16),displayExposure=1};physical.populations.Add(new PhysicalPopulation{name="cache population",profile=PhysicalProfile.Gaussian,luminositySolar=1e5f,sampleCount=256,sampledLightFraction=0.1f});
+        physical.singleScattering=true;physical.illuminationResolution=new Vector3(4,4,4);physical.illuminationDirections=6;physical.illuminationSteps=8;
+        physical.dust.Add(new PhysicalDust{name="cache dust",extinctionPerKpc=Vector3.one*0.01f});
+        physical.localVolumes.Add(new PhysicalLocalVolumeConfig{name="cached refinement",resolution=new Vector3(16,16,16),illuminationResolution=new Vector3(4,4,4),illuminationSteps=32});
+        var v3=new ConfigNode("GalacticDiskDefinition");v3.AddValue("planet",name);v3.AddValue("renderMode","Volumetric");v3.AddValue("rendererVersion",3);v3.AddValue("starCount",0);v3.AddNode(physical.ToNode());GameDatabase.Instance.nodes.Add(v3);
         var ring = new ConfigNode(RingConfig.NodeName); ring.AddValue("planet",name); ring.AddValue("renderMode","Volumetric"); ring.AddValue("particleCount",256);
         ring.AddValue("innerRingRadius",30); ring.AddValue("ringRadius",90); ring.AddValue("cloudResolution",64); ring.AddValue("enableDustClouds",false);
+        if(SessionState.GetBool(Key+".cached",false))ring.AddValue("cacheToDisk",true);
         GameDatabase.Instance.nodes.Add(ring);
     }
     private static Camera CameraAt(CelestialBody body)

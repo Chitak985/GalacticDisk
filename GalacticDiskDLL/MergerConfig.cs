@@ -10,6 +10,8 @@ namespace GalacticDisk
     {
         public const string NodeName = "GalacticDiskMergerDefinition";
         public string name = "Galaxy merger", mergerBody1, mergerBody2;
+        public int rendererVersion=2;
+        public PhysicalGalaxyConfig physical;
         public bool silenceNoBodyError;
         public bool enableBridge = true;
         public float bridgeWidth = 0.07f, bridgeThickness = 0.018f, bridgeDensity = 1f;
@@ -46,6 +48,13 @@ namespace GalacticDisk
             }
             if (!node.HasValue("atmosphereNightOpacityMultiplier")) c.atmosphereNightOpacityMultiplier = c.atmosphereOpacityMultiplier;
             c.Validate();
+            if(c.rendererVersion==3)
+            {
+                if(node.GetNodes("PhysicalGalaxy").Length>1)throw new ArgumentException("A V3 merger accepts one PhysicalGalaxy settings/structure node.");
+                if(node.GetNodes("Bridge").Length+node.GetNodes("TidalTail").Length>0)throw new ArgumentException("V3 mergers use PhysicalGalaxy spline arms and populations; legacy Bridge/TidalTail nodes require rendererVersion = 2.");
+                if(node.GetNode("PhysicalGalaxy")!=null)c.physical=PhysicalGalaxyConfig.Read(node.GetNode("PhysicalGalaxy"),true);
+                return c;
+            }
             ConfigNode[] bridges = node.GetNodes("Bridge");
             if (bridges.Length > 1) throw new ArgumentException("Use one Bridge node, and TidalTail nodes for extra curves.");
             if (c.enableBridge)
@@ -57,6 +66,7 @@ namespace GalacticDisk
 
         private void Validate()
         {
+            if(rendererVersion!=2&&rendererVersion!=3)throw new ArgumentException("Merger rendererVersion must be 2 or 3.");
             if (string.IsNullOrEmpty(mergerBody1) || string.IsNullOrEmpty(mergerBody2) || mergerBody1 == mergerBody2)
                 throw new ArgumentException("mergerBody1 and mergerBody2 must name two different bodies.");
             foreach (FieldInfo field in typeof(MergerConfig).GetFields(BindingFlags.Public | BindingFlags.Instance))

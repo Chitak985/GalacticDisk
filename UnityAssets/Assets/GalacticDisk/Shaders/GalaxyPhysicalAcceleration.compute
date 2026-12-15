@@ -1,0 +1,52 @@
+#pragma kernel CacheScattering
+#pragma kernel CacheStars
+#include "UnityCG.cginc"
+#define GD_PHYSICAL_COMPUTE 1
+Texture3D<float4> _PhysicalExtinction,_PhysicalScattering,_PhysicalIllumination;
+Texture3D<float4> _PhysicalLocalScatter0,_PhysicalLocalScatter1,_PhysicalLocalIllum0,_PhysicalLocalIllum1;
+SamplerState sampler_linear_clamp;
+#define GD_PHYSICAL_SAMPLE3D(T,U) T.SampleLevel(sampler_linear_clamp,U,0)
+float3 _PhysicalMin,_PhysicalSize,_PhysicalCamera,_PhysicalForward;
+float4 _PhysicalYMap,_PhysicalPixelSize;
+float _PhysicalWorldScale,_PhysicalFineStep,_PhysicalTauStep,_PhysicalTermination,_PhysicalPointSpread,_PhysicalOrthographic;
+int _PhysicalStellarSteps,_PhysicalDirectionCount;
+float4 _PhysicalDirections[32];float3 _PhysicalIlluminationSize;
+float4x4 _PhysicalToView,_PhysicalProjection,_PhysicalInverseProjection,_PhysicalViewToModel;
+#include "GalaxyPhysicalExtinction.cginc"
+#include "GalaxyPhysicalLighting.cginc"
+#include "GalaxyPhysicalStarProjection.cginc"
+RWTexture3D<float4> _PhysicalIncomingOutput;
+float4 _PhysicalIncomingDimensions,_PhysicalIncomingDepth;
+float2 _PhysicalUniformG;
+[numthreads(4,4,4)]
+void CacheScattering(uint3 id:SV_DispatchThreadID)
+{
+    if(any(id>=uint3(_PhysicalIncomingDimensions.xyz)))return;
+    float2 uv=(id.xy+0.5)/_PhysicalIncomingDimensions.xy;
+    float4 view=mul(_PhysicalInverseProjection,float4(uv*2-1,0,1));view.xyz/=view.w;
+    float3 origin=_PhysicalCamera,ray;
+    if(_PhysicalOrthographic>0.5){origin+=mul((float3x3)_PhysicalViewToModel,float3(view.xy/_PhysicalWorldScale,0));ray=normalize(_PhysicalForward);}
+    else{float m=max(abs(view.x),max(abs(view.y),abs(view.z)));ray=normalize(mul((float3x3)_PhysicalViewToModel,view.xyz/max(m,0.0000001)));}
+    float distance=_PhysicalIncomingDepth.x*exp((id.z+0.5)/_PhysicalIncomingDimensions.z/_PhysicalIncomingDepth.y);
+    float3 p=origin+ray*distance,modelUV=coordinates(p);PhysicalLocalPoint localData=physicalLocalPoint(p);
+    float4 scattering=physicalScatteringAt(modelUV,localData);
+    _PhysicalIncomingOutput[id]=float4(physicalIncoming(modelUV,ray,scattering,localData,_PhysicalUniformG),1);
+}
+StructuredBuffer<float4> _PhysicalStarPositions;
+RWTexture2D<float4> _PhysicalStarTransmissionOutput;
+RWStructuredBuffer<uint> _PhysicalStarGenerations;
+int _PhysicalStarCount,_PhysicalStarCacheGeneration;
+float4 _PhysicalStarCacheSize;
+[numthreads(64,1,1)]
+void CacheStars(uint3 id:SV_DispatchThreadID)
+{
+    if(id.x>=(uint)_PhysicalStarCount)return;
+    uint2 pixel=uint2(id.x%(uint)_PhysicalStarCacheSize.x,id.x/(uint)_PhysicalStarCacheSize.x);
+    if(_PhysicalStarGenerations[id.x]==(uint)_PhysicalStarCacheGeneration)return;
+    _PhysicalStarTransmissionOutput[pixel]=0;
+    float4 star=_PhysicalStarPositions[id.x],clip;float sigma,z,area;
+    if(!physicalProjectStar(star.xyz,star.w,clip,sigma,z,area))return;
+    float3 ray;float distance;physicalStarRay(star.xyz,ray,distance);
+    _PhysicalStarTransmissionOutput[pixel]=float4(physicalStarTransmission(star.xyz,ray,max(0,distance),_PhysicalStellarSteps),_PhysicalStarCacheGeneration);
+    _PhysicalStarGenerations[id.x]=(uint)_PhysicalStarCacheGeneration;
+}

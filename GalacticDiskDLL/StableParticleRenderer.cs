@@ -10,6 +10,7 @@ namespace GalacticDisk
     public sealed class StableParticleRenderer : MonoBehaviour
     {
         private readonly List<Mesh> meshes = new List<Mesh>();
+        private LegacyStarMeshCache.Entry sharedStars;
         private sealed class CameraDraws
         {
             public readonly CommandBuffer commands = new CommandBuffer { name = "GalacticDisk stable particles" };
@@ -29,12 +30,21 @@ namespace GalacticDisk
         public void Initialize(GalaxyConfig diskConfig, ParticleSystem.Particle[] particles, Texture2D texture,
             Color tint, ParticleSystemRenderer originalRenderer)
         {
+            Initialize(diskConfig,particles,texture,tint,originalRenderer,null);
+        }
+
+        internal void Initialize(GalaxyConfig diskConfig, ParticleSystem.Particle[] particles, Texture2D texture,
+            Color tint, ParticleSystemRenderer originalRenderer,string sharedMeshKey)
+        {
             config = diskConfig; nativeRenderer = originalRenderer;
             distant = new DistantGalaxy(config);
             material = new Material(GalaxyShaderAssets.LoadParticles());
             material.SetTexture("_MainTex", texture); material.SetColor("_TintColor", tint);
             material.SetVector("_ParticleSizeLimits", new Vector4(originalRenderer.minParticleSize, originalRenderer.maxParticleSize, 0f, 0f));
             ParticleCount = particles.Length;
+            if(sharedMeshKey!=null)BuildShared(particles,tint,sharedMeshKey);
+            else
+            {
             const int batchSize = 16000;
             for (int first = 0; first < particles.Length; first += batchSize)
             {
@@ -60,11 +70,23 @@ namespace GalacticDisk
                 }
                 var mesh = new Mesh { name = "GalacticDisk particle billboards " + first, indexFormat = IndexFormat.UInt16 };
                 meshes.Add(mesh);
-                mesh.vertices = positions; mesh.colors32 = colors; mesh.uv = uv; mesh.uv2 = sizes; mesh.triangles = triangles;
-                mesh.UploadMeshData(true);
+                DeferredGpuUploads.Stages(mesh,()=>mesh.vertices=positions,()=>mesh.colors32=colors,()=>mesh.uv=uv,()=>mesh.uv2=sizes,()=>mesh.triangles=triangles,()=>mesh.UploadMeshData(true));
+            }
             }
             nativeRenderer.enabled = false;
             foreach (Camera camera in Camera.allCameras) PrepareCamera(camera);
+        }
+
+        private void BuildShared(ParticleSystem.Particle[] particles,Color tint,string key)
+        {
+            var stars=new GalaxyStar[particles.Length];
+            for(int i=0;i<particles.Length;i++)
+            {
+                var p=particles[i];Vector3 position=p.position*config.renderScale;float size=p.startSize*config.renderScale;
+                stars[i]=new GalaxyStar{position=position,size=size,color=p.startColor};distant.AddStar((Color)p.startColor*tint,size);
+                float half=size*.5f;drawExtents=Vector3.Max(drawExtents,new Vector3(Mathf.Abs(position.x)+half,Mathf.Abs(position.y)+half,Mathf.Abs(position.z)+half));
+            }
+            sharedStars=LegacyStarMeshCache.Acquire(key,stars,drawExtents,0f,1f);meshes.AddRange(sharedStars.meshes);
         }
 
         private void OnEnable() { Camera.onPreCull += PrepareCamera; }
@@ -123,7 +145,8 @@ namespace GalacticDisk
         public void DisposeResources()
         {
             ReleaseCameras();
-            foreach (Mesh mesh in meshes) Release(mesh);
+            if(sharedStars!=null){LegacyStarMeshCache.Release(sharedStars);sharedStars=null;}
+            else foreach (Mesh mesh in meshes) Release(mesh);
             meshes.Clear(); Release(material); material = null;
             distant?.Dispose(); distant = null;
         }

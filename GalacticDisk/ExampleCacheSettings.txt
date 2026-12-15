@@ -1,0 +1,40 @@
+// GalacticDisk cache settings, there should only ever be one node.
+GalacticDiskCacheSettings
+{
+    maxDiskMiB = 4096  // Maximum MB of completed disk cache files. 0 is unlimited
+    prefetchMiB = 512  // IDK
+    uploadBudgetMilliseconds = 4  // IDK
+
+    pruneOnStartup = true  // Enable deleting old cache on startup
+    backgroundLoading = true  // Load disks in background
+    backgroundTypedParsing = true  // IDK
+    backgroundColdGeneration = true  // IDK
+    scheduleTextureUploads = true  // IDK
+    backgroundCacheWrites = true  // Write to cache in background
+    overlapCacheWrites = true  // IDK
+    splitUploadStages = true  // IDK
+    
+    preloadV3AtStartup = true  // Load V3 while KSP is loading everything else, makes loading overall much faster
+    startupWorkers = 2  // Workers to use during startup, more may affect loading more
+    startupWorkingMiB = 1024  // MB of RAM to allocate to workers
+    startupGpuMiB = 768  // MB of VRAM to allocate to workers
+}
+
+// OPTIONAL personal ModuleManager patch
+// Enables caching for all disks
+// V3 uses PhysicalGalaxy/cacheToDisk instead and is excluded here.
+@GalacticDiskDefinition:HAS[#renderMode[Volumetric],!PhysicalGalaxy]:FINAL
+{
+    %cacheToDisk = true
+}
+@GalacticDiskRingDefinition:FINAL
+{
+    %cacheToDisk = true
+}
+
+// OPTIONAL personal patch: Makes particle renderer use caching and a seed
+@GalacticDiskDefinition:HAS[#renderMode[Particles],!PhysicalGalaxy]:FINAL
+{
+    %useParticleSeed = true
+    %cacheToDisk = true
+}

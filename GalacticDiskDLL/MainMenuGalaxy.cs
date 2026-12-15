@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Collections;
 using System.Reflection;
 using UnityEngine;
 
@@ -9,6 +10,8 @@ namespace GalacticDisk
     public sealed class MainMenuGalaxy : MonoBehaviour
     {
         private static readonly System.Random selectionRandom = new System.Random();
+        private static ConfigNode pendingSelection;
+        internal static ConfigNode ChooseAtStartup(){var nodes=EligibleDefinitions();return pendingSelection=nodes.Count==0?null:nodes[selectionRandom.Next(nodes.Count)];}
         internal static MainMenuGalaxy Active { get; private set; }
         internal GameObject DiskRoot { get; private set; }
         internal GalaxyConfig SelectedConfig { get; private set; }
@@ -83,12 +86,18 @@ namespace GalacticDisk
         public void Start()
         {
             if (HighLogic.LoadedScene != GameScenes.MAINMENU) return;
+            if(PhysicalStartupLoading.IsBusy){StartCoroutine(WaitForStartup());return;}
+            CreateVisual();
+        }
+        private IEnumerator WaitForStartup(){while(PhysicalStartupLoading.IsBusy)yield return null;if(HighLogic.LoadedScene==GameScenes.MAINMENU)CreateVisual();}
+        private void CreateVisual()
+        {
             if (Active != null && Active != this) { Destroy(gameObject); return; }
             Active = this; ReleaseVisual();
             var candidates = EligibleDefinitions();
             while (candidates.Count > 0)
             {
-                int chosen = selectionRandom.Next(candidates.Count); ConfigNode node = candidates[chosen]; candidates.RemoveAt(chosen);
+                int chosen=pendingSelection!=null?candidates.IndexOf(pendingSelection):-1;pendingSelection=null;if(chosen<0)chosen=selectionRandom.Next(candidates.Count);ConfigNode node=candidates[chosen];candidates.RemoveAt(chosen);
                 try
                 {
                     var config = GalaxyConfig.FromConfigNode(node);

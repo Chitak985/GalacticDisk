@@ -80,7 +80,7 @@ public static class RendererVersionChecks
         var values=new System.Collections.Generic.Dictionary<string,string> { {"planet","RendererTest"},{"renderMode","Volumetric"},{"rendererVersion","2"} };
         var parsed=ConfigEditor.ReadValues(false,values,false);
         Require(parsed.IsValid && parsed.config.volume.rendererVersion == 2,"Version 2 parses through the config editor");
-        values["rendererVersion"]="3"; Require(!ConfigEditor.ReadValues(false,values,false).IsValid,"Unsupported versions are diagnosed");
+        values["rendererVersion"]="3"; Require(!ConfigEditor.ReadValues(false,values,false).IsValid,"V3 without a physical model is diagnosed");
         values["rendererVersion"]="2"; values["stellarGrainStrength"]="NaN";
         Require(!ConfigEditor.ReadValues(false,values,false).IsValid,"Nonfinite detail parameters are diagnosed");
         Require(!ConfigEditor.Schema(true).ContainsKey("rendererVersion"),"Ring configs keep the original renderer");

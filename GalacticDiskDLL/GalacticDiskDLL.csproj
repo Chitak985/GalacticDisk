@@ -61,6 +61,9 @@
     <Reference Include="UnityEngine.CoreModule">
       <HintPath>..\..\..\..\..\..\Kerbal Space Program\KSP_x64_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
     </Reference>
+    <Reference Include="UnityEngine.JSONSerializeModule">
+      <HintPath>..\..\..\..\..\..\Kerbal Space Program\KSP_x64_Data\Managed\UnityEngine.JSONSerializeModule.dll</HintPath>
+    </Reference>
     <Reference Include="UnityEngine.ImageConversionModule, Version=0.0.0.0, Culture=neutral, processorArchitecture=MSIL">
       <SpecificVersion>False</SpecificVersion>
       <HintPath>..\..\..\..\..\..\Kerbal Space Program\KSP_x64_Data\Managed\UnityEngine.ImageConversionModule.dll</HintPath>
@@ -99,12 +102,42 @@
     <Compile Include="MergerGeometry.cs" />
     <Compile Include="MergerDiskRenderer.cs" />
     <Compile Include="MergerRegistry.cs" />
+    <Compile Include="PhysicalGalaxyConfig.cs" />
+    <Compile Include="PhysicalGalaxyModel.cs" />
+    <Compile Include="PhysicalStellarModel.cs" />
+    <Compile Include="PhysicalPlanarSampler.cs" />
+    <Compile Include="PhysicalDensityInput.cs" />
+    <Compile Include="PhysicalLocalVolume.cs" />
+    <Compile Include="PhysicalSpectrum.cs" />
+    <Compile Include="PhysicalStellarCalibration.cs" />
+    <Compile Include="PhysicalRadiation.cs" />
+    <Compile Include="PhysicalObservation.cs" />
+    <Compile Include="PhysicalBakeStore.cs" />
+    <Compile Include="BackgroundBakeReader.cs" />
+    <Compile Include="BackgroundDefinitionLoading.cs" />
+    <Compile Include="DeferredGpuUploads.cs" />
+    <Compile Include="DiskCachePolicy.cs" />
+    <Compile Include="LegacyBakeCache.cs" />
+    <Compile Include="LegacyStarMeshCache.cs" />
+    <Compile Include="PhysicalFieldPersistence.cs" />
+    <Compile Include="PhysicalStellarPersistence.cs" />
+    <Compile Include="PhysicalMerger.cs" />
+    <Compile Include="PhysicalStellarField.cs" />
+    <Compile Include="PhysicalGalaxyField.cs" />
+    <Compile Include="PhysicalDiskRenderer.cs" />
+    <Compile Include="PhysicalRenderTargets.cs" />
+    <Compile Include="PhysicalViewAcceleration.cs" />
+    <Compile Include="StartupBakePolicy.cs" />
+    <Compile Include="PhysicalStartupLoading.cs" />
     <Compile Include="VolumeConfig.cs" />
     <Compile Include="RingConfig.cs" />
     <Compile Include="ConfigEditor.cs" />
     <Compile Include="GalaxyShaderAssets.cs" />
     <Compile Include="VolumetricDiskRenderer.cs" />
     <Compile Include="StableParticleRenderer.cs" />
+    <Compile Include="ParticleBakeCache.cs" />
+    <Compile Include="CacheChecksum.cs" />
+    <Compile Include="ChunkedFile.cs" />
     <Compile Include="DiskOpacity.cs" />
     <Compile Include="DiskRenderOrder.cs" />
     <Compile Include="DiskVisibility.cs" />

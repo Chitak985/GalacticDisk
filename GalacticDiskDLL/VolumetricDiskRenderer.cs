@@ -31,6 +31,7 @@ namespace GalacticDisk
         private DistantGalaxy distant;
         private bool ownsDetailNoise;
         private GalaxyStructureField.Entry structureField;
+        private LegacyStarMeshCache.Entry sharedStars;
         public int StarCount { get; private set; }
         internal MergerDiskRenderer merger;
         internal GalaxySettings MergerSettings { get { return settings; } }
@@ -81,7 +82,7 @@ namespace GalacticDisk
             starMaterial.SetFloat("_DustOpacity", settings.enableDustClouds ? settings.dustOpacity : 0f);
             starMaterial.SetColor("_DustColor", settings.dustColor);
             starMaterial.SetInt("_DustSamples", settings.starDustSamples);
-            BuildStars(GalaxyStarGenerator.Generate(settings, cloudField), extents);
+            BuildStars(LegacyBakeCache.Stars(settings, cloudField), extents);
             if (settings.enableVolume)
             {
                 GameObject box = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -114,6 +115,10 @@ namespace GalacticDisk
 
         private Vector3 VolumeExtents()
         {
+            return VolumeExtents(settings);
+        }
+        internal static Vector3 VolumeExtents(GalaxySettings settings)
+        {
             if (settings.isRing) return new Vector3(settings.galaxyRadius,
                 Mathf.Max(0.01f, settings.diskThickness * 1.5f), settings.galaxyRadius);
             float barExtent = settings.enableBar ? Mathf.Max(settings.barLength, settings.barWidth) * 1.25f : 0f;
@@ -125,6 +130,12 @@ namespace GalacticDisk
 
         private void BuildStars(GalaxyStar[] stars, Vector3 extents)
         {
+            if(settings.cacheToDisk)
+            {
+                sharedStars=LegacyStarMeshCache.Acquire(LegacyBakeCache.StarKey(settings,cloudField),stars,extents,settings.maxStarSize,config.renderScale);StarCount=stars.Length;
+                foreach(var star in stars){distant.AddStar(star.color,star.size);float half=star.size*.5f;drawExtents.x=Mathf.Max(drawExtents.x,Mathf.Abs(star.position.x)+half);drawExtents.y=Mathf.Max(drawExtents.y,Mathf.Abs(star.position.y)+half);drawExtents.z=Mathf.Max(drawExtents.z,Mathf.Abs(star.position.z)+half);}
+                foreach(var mesh in sharedStars.meshes){var batch=new GameObject("Shared mesh stars"){layer=10};batch.transform.SetParent(transform,false);batch.AddComponent<MeshFilter>().sharedMesh=mesh;Configure(batch.AddComponent<MeshRenderer>(),starMaterial);}return;
+            }
             const int batchSize = 16000; // Four vertices per star, each batch fits 16-bit indices
             StarCount = stars.Length;
             for (int first = 0; first < stars.Length; first += batchSize)
@@ -158,17 +169,12 @@ namespace GalacticDisk
                 Mesh mesh = new Mesh
                 {
                     name = "GalacticDisk stars " + first,
-                    indexFormat = IndexFormat.UInt16,
-                    vertices = positions,
-                    colors32 = colors,
-                    uv = uv,
-                    uv2 = sizes,
-                    triangles = indices,
-                    bounds = new Bounds(Vector3.zero,
-                        (extents * 2f + Vector3.one * settings.maxStarSize * 2f) * Mathf.Max(1f, config.renderScale))
+                    indexFormat = IndexFormat.UInt16
                 };
+                var bounds = new Bounds(Vector3.zero,
+                    (extents * 2f + Vector3.one * settings.maxStarSize * 2f) * Mathf.Max(1f, config.renderScale));
                 meshes.Add(mesh);
-                mesh.UploadMeshData(true);
+                DeferredGpuUploads.Stages(mesh,()=>mesh.vertices=positions,()=>mesh.colors32=colors,()=>mesh.uv=uv,()=>mesh.uv2=sizes,()=>{mesh.triangles=indices;mesh.bounds=bounds;},()=>mesh.UploadMeshData(true));
                 GameObject batch = new GameObject("Mesh stars " + first)
                 {
                     layer = 10
@@ -353,6 +359,7 @@ namespace GalacticDisk
             cloudField = null; boundField = null; volumeMaterial = null; starMaterial = null;
             if (ownsDetailNoise) { GalaxyDetailNoise.Release(); ownsDetailNoise = false; }
             GalaxyStructureField.Release(structureField); structureField=null;
+            LegacyStarMeshCache.Release(sharedStars);sharedStars=null;
         }
         
         private void OnDestroy() { DisposeResources(); }

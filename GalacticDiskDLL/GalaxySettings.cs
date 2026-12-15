@@ -15,6 +15,7 @@ namespace GalacticDisk
 
         [Header("Galaxy volumetric renderer (1 preserves existing configs)")]
         public int rendererVersion = 1;
+        public bool cacheToDisk=false;
         [Min(0f)] public float diffuseDiskIntensity = 1f;
         [Min(0f)] public float bulgeIntensity = 1f;
         [Min(0f)] public float armIntensity = 1f;
@@ -145,8 +146,8 @@ namespace GalacticDisk
         /// <summary> Forcefully validate the values </summary>
         public void Validate()
         {
-            if (rendererVersion != 1 && rendererVersion != 2)
-                throw new ArgumentException("rendererVersion must be 1 or 2.");
+            if (rendererVersion != 1 && rendererVersion != 2 && rendererVersion != 3)
+                throw new ArgumentException("rendererVersion must be 1, 2 or 3.");
             diffuseDiskIntensity = Mathf.Clamp(diffuseDiskIntensity,0f,8f);
             bulgeIntensity = Mathf.Clamp(bulgeIntensity,0f,8f);
             armIntensity = Mathf.Clamp(armIntensity,0f,8f);

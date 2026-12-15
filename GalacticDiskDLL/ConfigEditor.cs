@@ -34,7 +34,7 @@ namespace GalacticDisk
             Dictionary<string, Type> schema = new Dictionary<string, Type>(StringComparer.Ordinal);
             foreach (FieldInfo field in typeof(GalaxyConfig).GetFields(BindingFlags.Public | BindingFlags.Instance))
             {
-                if (field.Name == "volume" || field.Name == "isRing" || (!ring && field.Name == "innerRingRadius"))
+                if (field.Name == "volume" || field.Name == "physical" || field.Name == "isRing" || (!ring && field.Name == "innerRingRadius"))
                     continue;
                 string key = ring ? RingConfig.ConfigFieldName(field.Name) : field.Name;
                 if (key != null)
@@ -118,6 +118,7 @@ namespace GalacticDisk
             if (tokens[1].Value != "{")
                 result.errors.Add($"Line {tokens[1].Key}: expected an opening brace.");
             bool closed = false;
+            PhysicalGalaxyConfig physical = null;
             Dictionary<string, string> values = new Dictionary<string, string>(StringComparer.Ordinal);
             Dictionary<string, int> lines = new Dictionary<string, int>(StringComparer.Ordinal);
             for (int i = 2; i < tokens.Count; i++)
@@ -139,6 +140,24 @@ namespace GalacticDisk
                     result.errors.Add(prefix + "nested nodes are not supported here.");
                     continue;
                 }
+                if (token == PhysicalGalaxyConfig.NodeName && i + 1 < tokens.Count && tokens[i + 1].Value == "{")
+                {
+                    int depth = 0;
+                    StringBuilder modelText = new StringBuilder(token + "\n");
+                    bool ended = false;
+                    for (++i; i < tokens.Count; i++)
+                    {
+                        string part = tokens[i].Value;
+                        modelText.Append(part).Append('\n');
+                        if (part == "{") depth++;
+                        if (part == "}" && --depth == 0) { ended = true; break; }
+                    }
+                    if (!ended) result.errors.Add(prefix + "PhysicalGalaxy has an unclosed node.");
+                    else if (physical != null || nodeName == RingConfig.NodeName) result.errors.Add(prefix + "only one PhysicalGalaxy is allowed, in a disk definition.");
+                    else try { physical = PhysicalGalaxyConfig.Read(ConfigNode.Parse(modelText.ToString()).GetNode(PhysicalGalaxyConfig.NodeName)); }
+                    catch (Exception error) { result.errors.Add(prefix + error.Message); }
+                    continue;
+                }
                 int equals = token.IndexOf('=');
                 if (equals <= 0)
                 {
@@ -158,11 +177,11 @@ namespace GalacticDisk
             }
             if (!closed) result.errors.Add("Missing closing brace.");
             if (result.errors.Count > 0) return result;
-            return ReadValues(nodeName == RingConfig.NodeName, values, true, lines);
+            return ReadValues(nodeName == RingConfig.NodeName, values, true, lines, physical);
         }
 
         internal static ConfigEditorResult ReadValues(bool ring, Dictionary<string, string> values, bool requireBody,
-            Dictionary<string, int> lines = null)
+            Dictionary<string, int> lines = null, PhysicalGalaxyConfig physical = null)
         {
             ConfigEditorResult result = new ConfigEditorResult();
             Dictionary<string, Type> schema = Schema(ring);
@@ -220,6 +239,7 @@ namespace GalacticDisk
             }
             try
             {
+                if (!ring && physical != null) node.AddNode(physical.ToNode());
                 result.config = GalaxyConfig.FromConfigNode(node); Validate(result, requireBody);
             }
             catch (Exception error)
@@ -296,6 +316,28 @@ namespace GalacticDisk
                 result.warnings.Add("usesTexture and texturePath only affect Particles mode.");
             if (!c.isRing && c.volume.rendererVersion == 2 && c.renderMode == DiskRenderMode.Particles)
                 result.warnings.Add("rendererVersion = 2 only affects Volumetric mode.");
+            if (c.volume.rendererVersion == 3)
+            {
+                if(c.cacheToDisk)result.warnings.Add("For V3, put cacheToDisk inside PhysicalGalaxy. The top-level cacheToDisk option applies to particle and V1/V2 rendering.");
+                result.warnings.Add("V3 uses PhysicalGalaxy components and kpc units. Legacy star, arm, dust and volume-generation fields are unused. Edit physical components in the config text.");
+                if(c.physical!=null)
+                {
+                    var o=c.physical.observation;
+                    if(o==null||!o.spectralRendering)
+                    {if(c.physical.populations.Exists(p=>p.spectrum!=null)||c.physical.dust.Exists(d=>d.spectralOptics!=null))result.warnings.Add("Spectrum/SpectralOptics nodes are inactive until Observation spectralRendering = true.");}
+                    if(o!=null)
+                    {
+                        if(o.input==PhysicalObservationInput.AlreadyObserved)result.warnings.Add("AlreadyObserved: no additional redshift or cosmological surface-brightness dimming is applied; provide coefficients calibrated to observed bands.");
+                        if(o.presentation==PhysicalPresentation.InfraredFalseColor)result.warnings.Add("InfraredFalseColor: display RGB represents the configured infrared bands, not visible-eye colors. Thermal dust emission requires its own luminous population.");
+                        if(o.distanceMode!=PhysicalDistanceMode.Local)result.warnings.Add("Observation distances remap this visual model's size at gameReferenceDistanceMpc; they do not move bodies or evolve its morphology. Cosmological redshift is a fixed external-observer setting.");
+                        if(o.distanceMode==PhysicalDistanceMode.Explicit&&o.luminosityDistanceMpc>0&&Math.Abs(o.luminosityDistanceMpc/o.angularDiameterDistanceMpc/Math.Pow(1.0+o.redshift,2)-1)>0.01)
+                            result.warnings.Add("Explicit distances do not satisfy luminosityDistance = angularDiameterDistance * (1 + redshift)^2. The explicit luminosity distance controls brightness.");
+                    }
+                }
+                return;
+            }
+            if(c.cacheToDisk&&c.renderMode==DiskRenderMode.Particles&&!c.isRing&&!c.useParticleSeed)result.warnings.Add("Particle cache hits require the same incoming Unity random state. useParticleSeed = true enables repeatable seeded layouts and reliable cross-launch reuse, but changes this disk's random realization.");
+            if(c.useParticleSeed&&c.renderMode!=DiskRenderMode.Particles)result.warnings.Add("useParticleSeed only affects galaxy Particles mode. Volumetric rendering already uses its configured seed.");
             
             if (result.errors.Count > 0) return;
             
@@ -318,6 +360,8 @@ namespace GalacticDisk
         internal static List<string> Differences(GalaxyConfig fields, GalaxyConfig text)
         {
             List<string> differences = new List<string>();
+            if ((fields.physical == null ? "" : fields.physical.Export()) != (text.physical == null ? "" : text.physical.Export()))
+                differences.Add("PhysicalGalaxy component settings differ.");
             
             if (fields.isRing != text.isRing)
                 differences.Add("definition: fields = " + (fields.isRing ? RingConfig.NodeName : GalaxyNode) + "; config = " + (text.isRing ? RingConfig.NodeName : GalaxyNode));

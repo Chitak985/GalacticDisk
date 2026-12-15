@@ -1,0 +1,472 @@
+// V3 stellar increment. Weighted tracers and illustrative young/HII complexes.
+// Luminosity partitions and stellar types are model assumptions, not a fitted Milky Way catalog.
+// OPTIONAL VISUAL DEFINITION. Do not install alongside another disk for SagittariusA.
+// Replace ONLY its GalacticDiskDefinition, or use MilkyWayV3Override.txt instead.
+// Physical sizes are kpc. See PhysicalRendererV3.md for units and provenance.
+GalacticDiskDefinition
+{
+    planet = SagittariusA
+    renderMode = Volumetric
+    rendererVersion = 3
+    starCount = 0
+    galaxyRadius = 100
+    objectScale = 8E14
+    renderScale = 1E8
+    rotationX = 0
+    rotationY = 55
+    rotationZ = 0
+    alignRotationToOrbit = false
+    inheritBodyRotation = false
+    rotationPeriod = 0
+    spinAroundDiskAxis = true
+    randomMainMenuDisk = true
+    mainMenuScale = 100
+    mainMenuPosition = -3402, -653, 15291
+    mainMenuRotation = 20, 180, 180
+    insideOpacityMultiplier = 1
+    atmosphereOpacityMultiplier = 1
+    atmosphereNightOpacityMultiplier = 1
+    enableDistantDots = false
+    PhysicalGalaxy
+    {
+        // Align the VISUAL model's +X toward the existing stock Sun. Move no bodies.
+        frameReferenceBody = Sun
+        frameReferenceHeightKpc = 0.0208
+        presentationLabel = Illustrative optical Milky Way, not a measured 3D map
+        bandWavelengthNm = 650, 550, 450
+        resolution = 192, 128, 192
+        midplaneGridScaleKpc = 0.15
+        rayStepKpc = 0.06
+        haloStepKpc = 0.5
+        maxOpticalDepthStep = 0.1
+        maxSteps = 2048
+        terminationTransmission = 0.000001
+        singleScattering = true
+        illuminationResolution = 24, 20, 24
+        illuminationDirections = 16
+        illuminationSteps = 128
+        displayExposure = 200000
+        toneMapping = None
+        stellarSeed = 985123
+        stellarExtinctionSteps = 192
+        stellarPointSpreadPixels = 0.65
+        stellarDetailStartPixels = 8
+        stellarDetailFullPixels = 64
+        Association
+        {
+            name = YoungComplexes
+            sourcePopulation = YoungDisk
+            count = 320
+            minSigmaKpc = 0.08
+            maxSigmaKpc = 0.25
+            luminosityLogSigma = 0.8
+            placementResolution = 96, 96, 96
+            seed = 985123
+            provenance = Illustrative 80-250 pc complexes, not a measured HII catalog
+        }
+        // Independent centerlines; their phases are model assumptions.
+        Arm
+        {
+            name = ScutumCentaurus
+            phaseDegrees = 25
+            pitchDegrees = 12.5
+            pitchGradientDegreesPerKpc = 0.12
+            startRadiusKpc = 3.2
+            endRadiusKpc = 16
+            widthKpc = 0.28
+            strength = 1
+            taperKpc = 1.2
+        }
+        Arm
+        {
+            name = Perseus
+            phaseDegrees = 165
+            pitchDegrees = 10.5
+            startRadiusKpc = 4
+            endRadiusKpc = 18
+            widthKpc = 0.32
+            strength = 0.85
+            taperKpc = 1.3
+            Gap
+            {
+                startKpc = 12.6
+                endKpc = 13.5
+                depth = 0.4
+                edgeKpc = 0.5
+            }
+        }
+        Arm
+        {
+            name = SagittariusCarina
+            phaseDegrees = 288
+            pitchDegrees = 13.5
+            startRadiusKpc = 3.5
+            endRadiusKpc = 16.5
+            widthKpc = 0.22
+            strength = 0.65
+            taperKpc = 1.2
+        }
+        Arm
+        {
+            name = NormaOuter
+            phaseDegrees = 100
+            pitchDegrees = 14
+            startRadiusKpc = 3.3
+            endRadiusKpc = 19
+            widthKpc = 0.3
+            strength = 0.55
+            taperKpc = 1.5
+        }
+        Arm
+        {
+            name = OrionSpur
+            kind = Spline
+            widthKpc = 0.2
+            strength = 0.6
+            provenance = Illustrative Local Arm segment, not an astrometric reconstruction
+            Knot
+            {
+                positionKpc = 6.7, 0, -2.8
+            }
+            Knot
+            {
+                positionKpc = 8.2, 0, -0.3
+            }
+            Knot
+            {
+                positionKpc = 8.6, 0.015, 2.6
+            }
+            Knot
+            {
+                positionKpc = 8.1, 0.035, 4.6
+            }
+        }
+        Population
+        {
+            name = OldThinDisk
+            luminositySolar = 1.35E10
+            bandFractions = 0.43, 0.34, 0.23
+            radialScaleKpc = 2.6
+            outerRadiusKpc = 19
+            edgeWidthKpc = 2
+            innerHoleKpc = 1.8
+            verticalProfile = Exponential
+            scaleHeightKpc = 0.3
+            flareOnsetKpc = 9
+            flareRatePerKpc = 0.06
+            warpOnsetKpc = 9
+            warpReferenceRadiusKpc = 20
+            warpAmplitudeKpc = 0.65
+            warpPhaseDegrees = 17.5
+            warpAsymmetry = 0.12
+            provenance = Review-inspired scale lengths; luminosity, hole and warp are model assumptions
+            sampleCount = 70000
+            sampledLightFraction = 0.2
+            maxSampleLuminositySolar = 8000
+            stellarImportanceExponent = 0.5
+            StellarType
+            {
+                name = Dwarfs
+                numberWeight = 0.91
+                luminositySolar = 0.08
+                temperatureKelvin = 3300
+                radiusSolar = 0.35
+            }
+            StellarType
+            {
+                name = SolarType
+                numberWeight = 0.08
+                luminositySolar = 1
+                temperatureKelvin = 5772
+                radiusSolar = 1
+            }
+            StellarType
+            {
+                name = Giants
+                numberWeight = 0.01
+                luminositySolar = 150
+                temperatureKelvin = 4400
+                radiusSolar = 15
+            }
+        }
+        Population
+        {
+            name = ThickDisk
+            luminositySolar = 3E9
+            bandFractions = 0.49, 0.33, 0.18
+            radialScaleKpc = 2
+            outerRadiusKpc = 17
+            edgeWidthKpc = 2
+            verticalProfile = SechSquared
+            scaleHeightKpc = 1.8
+            flareOnsetKpc = 10
+            flareRatePerKpc = 0.03
+            warpAmplitudeKpc = 0.2
+            provenance = Illustrative older population; sech-squared h=1.8 has exponential tail height 0.9 kpc
+            sampleCount = 20000
+            sampledLightFraction = 0.2
+            maxSampleLuminositySolar = 5000
+            stellarImportanceExponent = 0.5
+            StellarType
+            {
+                name = Dwarfs
+                numberWeight = 0.91
+                luminositySolar = 0.08
+                temperatureKelvin = 3300
+                radiusSolar = 0.35
+            }
+            StellarType
+            {
+                name = SolarType
+                numberWeight = 0.08
+                luminositySolar = 1
+                temperatureKelvin = 5772
+                radiusSolar = 1
+            }
+            StellarType
+            {
+                name = Giants
+                numberWeight = 0.01
+                luminositySolar = 150
+                temperatureKelvin = 4400
+                radiusSolar = 15
+            }
+        }
+        Population
+        {
+            name = YoungDisk
+            luminositySolar = 3.3E9
+            bandFractions = 0.26, 0.33, 0.41
+            radialScaleKpc = 3.5
+            outerRadiusKpc = 20
+            edgeWidthKpc = 2
+            innerHoleKpc = 2.8
+            verticalProfile = Gaussian
+            scaleHeightKpc = 0.07
+            arms = ScutumCentaurus, Perseus, SagittariusCarina, NormaOuter, OrionSpur
+            interarmFraction = 0.18
+            flareOnsetKpc = 8.5
+            flareRatePerKpc = 0.15
+            warpOnsetKpc = 8.5
+            warpReferenceRadiusKpc = 20
+            warpAmplitudeKpc = 1.1
+            warpPhaseDegrees = 17.5
+            warpAsymmetry = 0.18
+            provenance = Cepheid-warp inspired; illustrative luminosity and arm strengths
+            sampleCount = 40000
+            sampledLightFraction = 0.5
+            maxSampleLuminositySolar = 50000
+            stellarImportanceExponent = 0.5
+            StellarType
+            {
+                name = LowMass
+                numberWeight = 0.8
+                luminositySolar = 0.1
+                temperatureKelvin = 3500
+                radiusSolar = 0.4
+            }
+            StellarType
+            {
+                name = SolarType
+                numberWeight = 0.18
+                luminositySolar = 1
+                temperatureKelvin = 5772
+                radiusSolar = 1
+            }
+            StellarType
+            {
+                name = BStars
+                numberWeight = 0.018
+                luminositySolar = 80
+                temperatureKelvin = 12000
+                radiusSolar = 3
+            }
+            StellarType
+            {
+                name = OBStars
+                numberWeight = 0.002
+                luminositySolar = 10000
+                temperatureKelvin = 22000
+                radiusSolar = 8
+            }
+            association = YoungComplexes
+            associationFraction = 0.55
+        }
+        Population
+        {
+            name = LongBar
+            profile = Ferrers
+            axesKpc = 5, 0.6, 0.9
+            shapeIndex = 2
+            rotationDegrees = 0, -30, 0
+            luminositySolar = 2.5E9
+            bandFractions = 0.49, 0.33, 0.18
+            provenance = Wegg et al. half-length and viewing angle; Ferrers vertical semiaxis is not an exponential scale height
+            sampleCount = 25000
+            sampledLightFraction = 0.1
+            maxSampleLuminositySolar = 10000
+            stellarImportanceExponent = 0.5
+            StellarType
+            {
+                name = Dwarfs
+                numberWeight = 0.91
+                luminositySolar = 0.08
+                temperatureKelvin = 3300
+                radiusSolar = 0.35
+            }
+            StellarType
+            {
+                name = SolarType
+                numberWeight = 0.08
+                luminositySolar = 1
+                temperatureKelvin = 5772
+                radiusSolar = 1
+            }
+            StellarType
+            {
+                name = Giants
+                numberWeight = 0.01
+                luminositySolar = 150
+                temperatureKelvin = 4400
+                radiusSolar = 15
+            }
+        }
+        Population
+        {
+            name = BoxPeanutBulge
+            profile = SersicLike
+            axesKpc = 1.1, 0.28, 0.45
+            ellipsoidCutoff = 3.5
+            boxiness = 2.6
+            shapeIndex = 1
+            peanutStrength = 2.2
+            peanutPeak = 0.9
+            peanutWidth = 0.5
+            rotationDegrees = 0, -30, 0
+            luminositySolar = 3E9
+            bandFractions = 0.48, 0.34, 0.18
+            provenance = Analytic box-peanut approximation, not orbit reconstruction or a fitted Sersic effective radius
+            sampleCount = 25000
+            sampledLightFraction = 0.1
+            maxSampleLuminositySolar = 10000
+            stellarImportanceExponent = 0.5
+            StellarType
+            {
+                name = Dwarfs
+                numberWeight = 0.91
+                luminositySolar = 0.08
+                temperatureKelvin = 3300
+                radiusSolar = 0.35
+            }
+            StellarType
+            {
+                name = SolarType
+                numberWeight = 0.08
+                luminositySolar = 1
+                temperatureKelvin = 5772
+                radiusSolar = 1
+            }
+            StellarType
+            {
+                name = Giants
+                numberWeight = 0.01
+                luminositySolar = 150
+                temperatureKelvin = 4400
+                radiusSolar = 15
+            }
+        }
+        Population
+        {
+            name = FaintHalo
+            profile = Halo
+            axesKpc = 25, 15, 25
+            radialScaleKpc = 1.5
+            shapeIndex = 3.5
+            luminositySolar = 2E8
+            bandFractions = 0.46, 0.34, 0.2
+            fineIntegration = false
+            provenance = Illustrative smooth cored power-law stellar halo
+            sampleCount = 5000
+            sampledLightFraction = 0.1
+            maxSampleLuminositySolar = 5000
+            stellarImportanceExponent = 0.5
+            StellarType
+            {
+                name = Dwarfs
+                numberWeight = 0.91
+                luminositySolar = 0.08
+                temperatureKelvin = 3300
+                radiusSolar = 0.35
+            }
+            StellarType
+            {
+                name = SolarType
+                numberWeight = 0.08
+                luminositySolar = 1
+                temperatureKelvin = 5772
+                radiusSolar = 1
+            }
+            StellarType
+            {
+                name = Giants
+                numberWeight = 0.01
+                luminositySolar = 150
+                temperatureKelvin = 4400
+                radiusSolar = 15
+            }
+        }
+        Population
+        {
+            name = UnresolvedHII
+            luminositySolar = 5E7
+            bandFractions = 0.88, 0.08, 0.04
+            radialScaleKpc = 4
+            outerRadiusKpc = 18
+            edgeWidthKpc = 2
+            innerHoleKpc = 3
+            verticalProfile = Gaussian
+            scaleHeightKpc = 0.045
+            arms = ScutumCentaurus, Perseus, SagittariusCarina, NormaOuter, OrionSpur
+            interarmFraction = 0
+            flareOnsetKpc = 8.5
+            flareRatePerKpc = 0.15
+            warpOnsetKpc = 8.5
+            warpReferenceRadiusKpc = 20
+            warpAmplitudeKpc = 1.1
+            warpPhaseDegrees = 17.5
+            warpAsymmetry = 0.18
+            provenance = Illustrative unresolved line-emission proxy; no individual nebula physics yet
+            association = YoungComplexes
+            associationFraction = 1
+        }
+        Dust
+        {
+            name = DiffuseISM
+            radialScaleKpc = 4.2
+            referenceRadiusKpc = 8.276
+            outerRadiusKpc = 20
+            edgeWidthKpc = 2
+            innerHoleKpc = 2
+            verticalProfile = Exponential
+            scaleHeightKpc = 0.11
+            extinctionPerKpc = 0.65, 0.9, 1.25
+            albedo = 0.55, 0.58, 0.6
+            asymmetry = 0.45
+            arms = ScutumCentaurus, Perseus, SagittariusCarina, NormaOuter, OrionSpur
+            interarmFraction = 0.45
+            cloudScaleKpc = 1.2
+            filamentScaleKpc = 0.55
+            smallScaleKpc = 0.15
+            structureStrength = 1.25
+            seed = 985123
+            flareOnsetKpc = 8.5
+            flareRatePerKpc = 0.15
+            warpOnsetKpc = 8.5
+            warpReferenceRadiusKpc = 20
+            warpAmplitudeKpc = 1.1
+            warpPhaseDegrees = 17.5
+            warpAsymmetry = 0.18
+            provenance = Procedural unmeasured ISM; illustrative optical coefficients and HG approximation
+        }
+    }
+}

@@ -410,3 +410,6 @@ UnityAssets/ProjectSettings/*
 !UnityAssets/Packages/manifest.json
 GalacticDisk/Assets/*.manifest
 GalacticDisk/Assets/Assets
+
+# Generated installation-specific caches are rebuilt by the mod, not shipped sources.
+GalacticDisk/PluginData/

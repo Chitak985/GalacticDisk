@@ -1,0 +1,63 @@
+// Hypothetical compact host at z=6, not a specific observed galaxy or survey fit.
+// Optional standalone visual definition. Replace the body name with your existing body.
+// Creates no celestial bodies and assumes no mature spiral structure.
+GalacticDiskDefinition
+{
+    planet = YourDistantHostBody
+    silenceNoBodyError = true
+    renderMode = Volumetric
+    rendererVersion = 3
+    starCount = 0
+    galaxyRadius = 1
+    objectScale = 1E12
+    renderScale = 1E8
+    rotationPeriod = 0
+    inheritBodyRotation = false
+    enableDistantDots = false
+    PhysicalGalaxy
+    {
+        presentationLabel = Hypothetical z6 compact host, rest UV-optical observed in infrared false color
+        bandWavelengthNm = 3500, 2500, 1500
+        resolution = 96, 64, 96
+        midplaneGridScaleKpc = 0.1
+        rayStepKpc = 0.02
+        haloStepKpc = 0.1
+        maxSteps = 2048
+        singleScattering = false
+        displayExposure = 200000
+        toneMapping = None
+        Observation
+        {
+            spectralRendering = true
+            bandWidthsNm = 1000, 600, 400
+            redshift = 6
+            distanceMode = FlatLambdaCDM
+            hubbleKmPerSecPerMpc = 70
+            omegaMatter = 0.3
+            // Reference placement distance in KSP, not a luminosity or comoving distance.
+            // Change this to your body's actual observer-to-body distance in Mpc.
+            gameReferenceDistanceMpc = 10000
+            input = Intrinsic
+            presentation = InfraredFalseColor
+            provenance = Hypothetical static emission-epoch morphology; flat matter-Lambda approximation, no fitted high-redshift host
+        }
+        Population
+        {
+            name = CompactYoungPopulation
+            profile = Gaussian
+            // Gaussian sigmas, in proper source-frame kpc; tails truncate at 4 sigma.
+            axesKpc = 0.45, 0.25, 0.35
+            ellipsoidCutoff = 4
+            luminositySolar = 1E10
+            sampleCount = 0
+            provenance = Illustrative compact continuum, not a fitted population or evolved Milky Way
+            Spectrum
+            {
+                kind = Blackbody
+                bolometricLuminositySolar = 3E10
+                temperatureKelvin = 15000
+                provenance = Illustrative effective continuum temperature, no stellar evolution or population-synthesis claim
+            }
+        }
+    }
+}

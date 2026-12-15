@@ -1,0 +1,371 @@
+// V3 shared physical merger example. Existing bodies only; no celestial definitions.
+// Put MergerA and MergerB 24 proper kpc apart (7.405626e20 m).
+// Static relative poses are required; Orbit/period = 3E300 can be used in your body configs.
+GalacticDiskDefinition
+{
+    planet = MergerA
+    renderMode = Volumetric
+    rendererVersion = 3
+    starCount = 0
+    rotationX = 8
+    rotationY = 25
+    rotationPeriod = 0
+    inheritBodyRotation = false
+    enableDistantDots = false
+    PhysicalGalaxy
+    {
+        cacheToDisk = true
+        resolution = 64, 64, 64
+        midplaneGridScaleKpc = 0.12
+        displayExposure = 200000
+        Observation
+        {
+            exactSrgbConversion = true
+            boundedRayCoordinates = true
+        }
+        Arm
+        {
+            name = Arm0
+            phaseDegrees = 25
+            pitchDegrees = 16
+            startRadiusKpc = 1.5
+            endRadiusKpc = 10
+            widthKpc = 0.35
+            taperKpc = 1
+        }
+        Arm
+        {
+            name = Arm1
+            phaseDegrees = 145
+            pitchDegrees = 16
+            startRadiusKpc = 1.5
+            endRadiusKpc = 10
+            widthKpc = 0.35
+            taperKpc = 1
+        }
+        Arm
+        {
+            name = Arm2
+            phaseDegrees = 265
+            pitchDegrees = 16
+            startRadiusKpc = 1.5
+            endRadiusKpc = 10
+            widthKpc = 0.35
+            taperKpc = 1
+        }
+        Population
+        {
+            name = Disk
+            outerRadiusKpc = 10
+            edgeWidthKpc = 1
+            radialScaleKpc = 3
+            scaleHeightKpc = 0.18
+            arms = Arm0, Arm1, Arm2
+            interarmFraction = 0.4
+            luminositySolar = 1.6E10
+            bandFractions = 0.43, 0.34, 0.23
+            sampleCount = 8000
+            sampledLightFraction = 0.05
+            maxSampleLuminositySolar = 200000
+        }
+        Population
+        {
+            name = Core
+            profile = Gaussian
+            axesKpc = 1.1, 0.5, 1.1
+            ellipsoidCutoff = 4
+            luminositySolar = 4E9
+            bandFractions = 0.52, 0.32, 0.16
+            sampleCount = 2000
+            sampledLightFraction = 0.02
+            maxSampleLuminositySolar = 50000
+        }
+        Dust
+        {
+            name = ISM
+            outerRadiusKpc = 10
+            edgeWidthKpc = 1
+            radialScaleKpc = 4
+            referenceRadiusKpc = 0
+            scaleHeightKpc = 0.1
+            extinctionPerKpc = 0.3, 0.5, 0.8
+            arms = Arm0, Arm1, Arm2
+            interarmFraction = 0.4
+            structureStrength = 0.7
+            seed = 197
+        }
+    }
+}
+GalacticDiskDefinition
+{
+    planet = MergerB
+    renderMode = Volumetric
+    rendererVersion = 3
+    starCount = 0
+    rotationX = -22
+    rotationY = 70
+    rotationPeriod = 0
+    inheritBodyRotation = false
+    enableDistantDots = false
+    PhysicalGalaxy
+    {
+        cacheToDisk = true
+        resolution = 64, 64, 64
+        midplaneGridScaleKpc = 0.12
+        displayExposure = 200000
+        Observation
+        {
+            exactSrgbConversion = true
+            boundedRayCoordinates = true
+        }
+        Arm
+        {
+            name = Arm0
+            phaseDegrees = 70
+            pitchDegrees = 16
+            startRadiusKpc = 1.5
+            endRadiusKpc = 7
+            widthKpc = 0.35
+            taperKpc = 1
+        }
+        Arm
+        {
+            name = Arm1
+            phaseDegrees = 190
+            pitchDegrees = 16
+            startRadiusKpc = 1.5
+            endRadiusKpc = 7
+            widthKpc = 0.35
+            taperKpc = 1
+        }
+        Arm
+        {
+            name = Arm2
+            phaseDegrees = 310
+            pitchDegrees = 16
+            startRadiusKpc = 1.5
+            endRadiusKpc = 7
+            widthKpc = 0.35
+            taperKpc = 1
+        }
+        Population
+        {
+            name = Disk
+            outerRadiusKpc = 7
+            edgeWidthKpc = 1
+            radialScaleKpc = 3
+            scaleHeightKpc = 0.18
+            arms = Arm0, Arm1, Arm2
+            interarmFraction = 0.4
+            luminositySolar = 1.6E10
+            bandFractions = 0.43, 0.34, 0.23
+            sampleCount = 8000
+            sampledLightFraction = 0.05
+            maxSampleLuminositySolar = 200000
+        }
+        Population
+        {
+            name = Core
+            profile = Gaussian
+            axesKpc = 1.1, 0.5, 1.1
+            ellipsoidCutoff = 4
+            luminositySolar = 4E9
+            bandFractions = 0.52, 0.32, 0.16
+            sampleCount = 2000
+            sampledLightFraction = 0.02
+            maxSampleLuminositySolar = 50000
+        }
+        Dust
+        {
+            name = ISM
+            outerRadiusKpc = 7
+            edgeWidthKpc = 1
+            radialScaleKpc = 4
+            referenceRadiusKpc = 0
+            scaleHeightKpc = 0.1
+            extinctionPerKpc = 0.3, 0.5, 0.8
+            arms = Arm0, Arm1, Arm2
+            interarmFraction = 0.4
+            structureStrength = 0.7
+            seed = 242
+        }
+    }
+}
+GalacticDiskMergerDefinition
+{
+    name = Illustrative static V3 merger
+    rendererVersion = 3
+    mergerBody1 = MergerA
+    mergerBody2 = MergerB
+    PhysicalGalaxy
+    {
+        cacheToDisk = true
+        resolution = 128, 96, 128
+        midplaneGridScaleKpc = 0.1
+        rayStepKpc = 0.05
+        haloStepKpc = 0.3
+        maxSteps = 2048
+        singleScattering = true
+        illuminationResolution = 12, 10, 12
+        illuminationDirections = 12
+        illuminationSteps = 64
+        displayExposure = 200000
+        Observation
+        {
+            exactSrgbConversion = true
+            boundedRayCoordinates = true
+        }
+        // Midpoint frame, kpc: +X from MergerA towards MergerB; Y near A's up.
+        Arm
+        {
+            name = Bridge
+            kind = Spline
+            widthKpc = 0.4
+            strength = 1
+            Knot
+            {
+                positionKpc = -8, 0, 1
+            }
+            Knot
+            {
+                positionKpc = -3, 0.1, 1.4
+            }
+            Knot
+            {
+                positionKpc = 3, 0.3, -0.8
+            }
+            Knot
+            {
+                positionKpc = 8, 0, -1
+            }
+        }
+        Arm
+        {
+            name = FanA
+            kind = Spline
+            widthKpc = 0.7
+            strength = 1
+            Knot
+            {
+                positionKpc = -8, 0, -3
+            }
+            Knot
+            {
+                positionKpc = -12, 0.2, -7
+            }
+            Knot
+            {
+                positionKpc = -18, 0.8, -8
+            }
+            Knot
+            {
+                positionKpc = -24, 1, -4
+            }
+        }
+        Arm
+        {
+            name = FanB
+            kind = Spline
+            widthKpc = 0.65
+            strength = 1
+            Knot
+            {
+                positionKpc = 6, 0, 3
+            }
+            Knot
+            {
+                positionKpc = 11, 0.2, 7
+            }
+            Knot
+            {
+                positionKpc = 18, 0.5, 8
+            }
+            Knot
+            {
+                positionKpc = 22, 0.8, 5
+            }
+        }
+        Arm
+        {
+            name = TrailA
+            kind = Spline
+            widthKpc = 0.25
+            strength = 1
+            Knot
+            {
+                positionKpc = -8, 0, -2
+            }
+            Knot
+            {
+                positionKpc = -12, 0.1, -6
+            }
+            Knot
+            {
+                positionKpc = -20, 0.6, -6
+            }
+            Knot
+            {
+                positionKpc = -28, 1, 0
+            }
+        }
+        Arm
+        {
+            name = TrailB
+            kind = Spline
+            widthKpc = 0.3
+            strength = 1
+            Knot
+            {
+                positionKpc = 6, 0, 2
+            }
+            Knot
+            {
+                positionKpc = 12, 0.3, 6
+            }
+            Knot
+            {
+                positionKpc = 18, 0.7, 9
+            }
+            Knot
+            {
+                positionKpc = 24, 1, 7
+            }
+        }
+        Population
+        {
+            name = TidalStarlight
+            radialScaleKpc = 1000
+            outerRadiusKpc = 32
+            edgeWidthKpc = 2
+            verticalProfile = Gaussian
+            scaleHeightKpc = 0.22
+            arms = Bridge, FanA, FanB, TrailA, TrailB
+            interarmFraction = 0
+            luminositySolar = 2E9
+            bandFractions = 0.48, 0.33, 0.19
+            sampleCount = 3000
+            sampledLightFraction = 0.08
+            maxSampleLuminositySolar = 100000
+            provenance = Illustrative static tidal streams; no merger dynamics simulation
+        }
+        Dust
+        {
+            name = TidalDust
+            radialScaleKpc = 1000
+            outerRadiusKpc = 32
+            edgeWidthKpc = 2
+            referenceRadiusKpc = 0
+            verticalProfile = Gaussian
+            scaleHeightKpc = 0.12
+            arms = Bridge, FanA, FanB
+            interarmFraction = 0
+            extinctionPerKpc = 0.05, 0.08, 0.12
+            structureStrength = 0.85
+            cloudScaleKpc = 0.8
+            filamentScaleKpc = 0.2
+            smallScaleKpc = 0.08
+            seed = 17041
+            provenance = Illustrative correlated tidal dust; not a measured density reconstruction
+        }
+    }
+}

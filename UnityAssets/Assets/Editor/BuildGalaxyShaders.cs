@@ -27,6 +27,10 @@ public static class BuildGalaxyShaders
                 "Assets/GalacticDisk/Shaders/GalaxyVolumeV2.shader",
                 "Assets/GalacticDisk/Shaders/GalaxyMergerVolume.shader",
                 "Assets/GalacticDisk/Shaders/GalaxyMergerStars.shader",
+                "Assets/GalacticDisk/Shaders/GalaxyPhysicalVolume.shader",
+                "Assets/GalacticDisk/Shaders/GalaxyPhysicalComposite.shader",
+                "Assets/GalacticDisk/Shaders/GalaxyPhysicalStars.shader",
+                "Assets/GalacticDisk/Shaders/GalaxyPhysicalAcceleration.compute",
                 "Assets/GalacticDisk/Shaders/GalaxyMeshStars.shader",
                 "Assets/GalacticDisk/Shaders/GalaxyParticles.shader",
                 "Assets/GalacticDisk/Shaders/GalaxyDistant.shader",
@@ -38,6 +42,7 @@ public static class BuildGalaxyShaders
         if (manifest == null) throw new InvalidOperationException("Shader bundle build failed for " + platform);
         foreach (string path in build.assetNames)
         {
+            if(path.EndsWith(".compute",StringComparison.Ordinal)){var compute=AssetDatabase.LoadAssetAtPath<ComputeShader>(path);if(compute==null)throw new InvalidOperationException("Missing V3 compute kernels.");compute.FindKernel("CacheScattering");compute.FindKernel("CacheStars");continue;}
             Shader shader = AssetDatabase.LoadAssetAtPath<Shader>(path);
             foreach (var message in ShaderUtil.GetShaderMessages(shader))
                 if (message.severity == ShaderCompilerMessageSeverity.Error)

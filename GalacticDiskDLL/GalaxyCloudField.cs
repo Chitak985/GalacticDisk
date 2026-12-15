@@ -16,20 +16,28 @@ namespace GalacticDisk
         public float nebulaMass;
         public float youngGlowMass;
         internal bool pending;
+        internal bool loadedFromDisk;
         private static Color[] scratch;
         private const int MaxScratchPixels = 2 * 1024 * 1024;
 
         public static GalaxyCloudField Build(GalaxySettings s, Vector3 extents)
         {
+            DeferredGpuUploads.EnsureExternalReady();
             int width = s.cloudResolution;
             int height = Mathf.Clamp(Mathf.RoundToInt(width * extents.y / Mathf.Max(extents.x, extents.z)), 32, 128);
             int length = width * height * width;
-            Color[] pixels = scratch != null && scratch.Length == length ? scratch : new Color[length];
-            scratch = null;
+            Color[] pixels = null;
             GalaxyCloudField result = new GalaxyCloudField();
             try
             {
-                GeneratePixels(s, extents, result, true, pixels);
+                GalaxyCloudField restored;
+                if(s.cacheToDisk&&LegacyBakeCache.RestoreCloud(s,extents,height,out restored,out pixels))result=restored;
+                else
+                {
+                    pixels = scratch != null && scratch.Length == length ? scratch : new Color[length];scratch = null;
+                    GeneratePixels(s, extents, result, true, pixels);
+                    if(s.cacheToDisk)LegacyBakeCache.SaveCloud(s,extents,height,result,pixels);
+                }
                 result.texture = new Texture3D(width, height, width, TextureFormat.RGBAHalf, false)
                 {
                     name = "Galaxy cloud densities (R dust, G nebulae, B young glow, A noise)",
@@ -37,8 +45,7 @@ namespace GalacticDisk
                     wrapMode = TextureWrapMode.Clamp,
                     filterMode = FilterMode.Trilinear
                 };
-                result.texture.SetPixels(pixels);
-                result.texture.Apply(false, true);
+                var target=result.texture;var upload=pixels;DeferredGpuUploads.Stages(target,()=>target.SetPixels(upload),()=>target.Apply(false,true));
                 return result;
             }
             catch
@@ -50,12 +57,12 @@ namespace GalacticDisk
                 }
                 throw;
             }
-            finally { if (pixels.Length <= MaxScratchPixels) scratch = pixels; }
+            finally { if (pixels!=null&&pixels.Length <= MaxScratchPixels) scratch = pixels; }
         }
 
         // Pure numeric work only. Texture creation/upload stays on the main thread.
         internal static Color[] GeneratePixels(GalaxySettings s, Vector3 extents, GalaxyCloudField result,
-            bool parallel = true, Color[] reusable = null)
+            bool parallel = true, Color[] reusable = null,Action check=null)
         {
             int width = s.cloudResolution;
             int height = Mathf.Clamp(Mathf.RoundToInt(width * extents.y / Mathf.Max(extents.x, extents.z)), 32, 128);
@@ -82,7 +89,7 @@ namespace GalacticDisk
             // R: obscuring dust, G: HII emission, B: blue association glow, A: diffuse clump noise
             Action<int> fillSlice = z =>
             {
-                for (int x = 0; x < width; x++)
+                check?.Invoke();for (int x = 0; x < width; x++)
                 {
                     float px = xs[x], pz = zs[z];
                     float r = Mathf.Sqrt(px * px + pz * pz) / radius;
@@ -127,12 +134,12 @@ namespace GalacticDisk
                 result.dustCloudCount = s.dustCloudCount;
                 for (int cloud = 0; cloud < s.dustCloudCount; cloud++)
                 {
-                    Vector3 center = SampleArmPoint(s, random, 0.17f, 0.96f, s.dustArmBias, sigma * 1.1f);
+                    check?.Invoke();Vector3 center = SampleArmPoint(s, random, 0.17f, 0.96f, s.dustArmBias, sigma * 1.1f);
                     float size = Mathf.Lerp(s.minDustCloudSize, s.maxDustCloudSize, Next(random));
                     float angle = Mathf.Atan2(center.z, center.x) + 1.25f;
                     Deposit(pixels, width, height, depth, extents, center,
                         new Vector3(size * 1.6f, size * s.dustCloudThickness, size * 0.75f),
-                        angle, 0, 1.6f, s.dustCloudClumpiness, s.seed + cloud * 37);
+                        angle, 0, 1.6f, s.dustCloudClumpiness, s.seed + cloud * 37,check);
                 }
             }
 
@@ -141,7 +148,7 @@ namespace GalacticDisk
             random = new System.Random(unchecked(s.seed + 7919));
             for (int region = 0; region < count; region++)
             {
-                Vector3 center = SampleArmPoint(s, random, s.starFormationInnerRadius,
+                check?.Invoke();Vector3 center = SampleArmPoint(s, random, s.starFormationInnerRadius,
                     s.starFormationOuterRadius, s.starFormationArmBias, -sigma * 0.65f);
                 float size = Mathf.Lerp(s.minStarFormingRegionSize, s.maxStarFormingRegionSize,
                     Mathf.Pow(Next(random), 1.5f));
@@ -149,22 +156,23 @@ namespace GalacticDisk
                 float angle = Next(random) * Mathf.PI * 2f;
                 Deposit(pixels, width, height, depth, extents, center,
                     new Vector3(size * 1.2f, Mathf.Max(size * 0.55f, extents.y / height * 1.4f), size), angle, 1,
-                    Mathf.Lerp(0.3f, 0.8f, Next(random)), s.starFormingRegionClumpiness, s.seed + region * 53);
+                    Mathf.Lerp(0.3f, 0.8f, Next(random)), s.starFormingRegionClumpiness, s.seed + region * 53,check);
                 // Each nebula is an irregular complex of lobes, this avoids them looking the same color
                 for (int lobe = 0; lobe < 3; lobe++)
                 {
                     Vector3 offset = new Vector3(Gaussian(random), Gaussian(random) * 0.18f, Gaussian(random)) * size * 0.55f;
                     Deposit(pixels, width, height, depth, extents, center + offset,
                         new Vector3(size * 0.7f, Mathf.Max(size * 0.35f, extents.y / height), size * 0.9f),
-                        angle + lobe, 1, 0.35f, s.starFormingRegionClumpiness, s.seed + region * 53 + lobe * 31);
+                        angle + lobe, 1, 0.35f, s.starFormingRegionClumpiness, s.seed + region * 53 + lobe * 31,check);
                 }
                 Deposit(pixels, width, height, depth, extents, center,
                     new Vector3(size * 1.8f, size * 0.8f, size * 1.5f), angle, 2,
-                    0.65f, s.starFormingRegionClumpiness * 0.35f, s.seed + region * 53);
+                    0.65f, s.starFormingRegionClumpiness * 0.35f, s.seed + region * 53,check);
             }
 
             for (int z = 0; z < depth; z++)
-                for (int y = 0; y < height; y++)
+            {
+                check?.Invoke();for (int y = 0; y < height; y++)
                     for (int x = 0; x < width; x++)
                     {
                         int index = x + width * (y + height * z);
@@ -180,12 +188,12 @@ namespace GalacticDisk
                         result.nebulaMass += voxel.g;
                         result.youngGlowMass += voxel.b;
                     }
-            
+            }
             return pixels;
         }
 
         private static void Deposit(Color[] pixels, int width, int height, int depth, Vector3 extents,
-            Vector3 center, Vector3 size, float angle, int channel, float strength, float clumpiness, int seed)
+            Vector3 center, Vector3 size, float angle, int channel, float strength, float clumpiness, int seed,Action check=null)
         {
             float horizontal = Mathf.Max(size.x, size.z) * 1.6f;
             Vector3 bounds = new Vector3(horizontal, size.y * 1.6f, horizontal);
@@ -198,7 +206,7 @@ namespace GalacticDisk
                 for (int y = y0; y <= y1; y++)
                     for (int x = x0; x <= x1; x++)
                     {
-                        Vector3 p = new Vector3(Axis(x, width, extents.x), Axis(y, height, extents.y),
+                        if(x==x0&&y==y0)check?.Invoke();Vector3 p = new Vector3(Axis(x, width, extents.x), Axis(y, height, extents.y),
                             Axis(z, depth, extents.z)) - center;
                         Vector3 q = new Vector3((cos * p.x + sin * p.z) / size.x,
                             p.y / size.y, (-sin * p.x + cos * p.z) / size.z);
@@ -248,7 +256,7 @@ namespace GalacticDisk
         }
         // Reproduce the region-placement random stream without allocating voxels.
         // Deposits are deterministic and consume no random values of their own.
-        internal static Vector4[] GenerateRegions(GalaxySettings s)
+        internal static Vector4[] GenerateRegions(GalaxySettings s,Action check=null)
         {
             var random = new System.Random(unchecked(s.seed + 7919));
             int count = s.enableStarFormation ? s.starFormingRegionCount : 0;
@@ -256,7 +264,7 @@ namespace GalacticDisk
             float sigma = s.armWidth * Mathf.Lerp(0.6f, 0.05f, s.armConcentration);
             for (int i = 0; i < count; i++)
             {
-                Vector3 center = SampleArmPoint(s, random, s.starFormationInnerRadius, s.starFormationOuterRadius,
+                check?.Invoke();Vector3 center = SampleArmPoint(s, random, s.starFormationInnerRadius, s.starFormationOuterRadius,
                     s.starFormationArmBias, -sigma * 0.65f);
                 float size = Mathf.Lerp(s.minStarFormingRegionSize, s.maxStarFormingRegionSize, Mathf.Pow(Next(random), 1.5f));
                 regions[i] = new Vector4(center.x, center.y, center.z, size);

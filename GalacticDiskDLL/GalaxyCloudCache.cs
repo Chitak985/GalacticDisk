@@ -49,7 +49,7 @@ namespace GalacticDisk
             for (int i = 0; i < fields.Length; i++) fields[i] = typeof(GalaxySettings).GetField(densityNames[i]);
             return fields;
         }
-        private static string Key(GalaxySettings s, Vector3 extents)
+        internal static string Key(GalaxySettings s, Vector3 extents)
         {
             var text = new StringBuilder(512);
             text.Append(VolumeConfig.Format(extents.x)).Append('|').Append(VolumeConfig.Format(extents.y)).Append('|').Append(VolumeConfig.Format(extents.z));
@@ -60,6 +60,7 @@ namespace GalacticDisk
         }
         internal static GalaxyCloudField Acquire(GalaxySettings s, Vector3 extents, bool deferTexture = false)
         {
+            DeferredGpuUploads.EnsureExternalReady();
             bool analytic = IsAnalyticBulge(s);
             string key = analytic ? "analytic-bulge" : Key(s, extents);
             Entry entry;

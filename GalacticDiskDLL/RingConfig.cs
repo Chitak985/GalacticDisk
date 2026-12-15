@@ -21,6 +21,7 @@ namespace GalacticDisk
         private static readonly string[,] fields = {
             { "planet", "planet" },
             { "silenceNoBodyError", "silenceNoBodyError" },
+            { "cacheToDisk", "cacheToDisk" },
             { "innerRingRadius", "innerRingRadius" },
             { "ringRadius", "galaxyRadius" },
             { "ringThickness", "diskThickness" },

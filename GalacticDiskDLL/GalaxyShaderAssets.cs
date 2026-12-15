@@ -14,6 +14,22 @@ namespace GalacticDisk
         private static Shader distant;
         private static Shader singularity;
         private static Shader mergerVolume, mergerStars;
+        private static Shader physicalVolume,physicalComposite;
+        private static Shader physicalStars;
+        private static ComputeShader physicalAcceleration;
+        internal static ComputeShader LoadPhysicalAcceleration()
+        {
+            if(physicalAcceleration!=null)return physicalAcceleration;var assembly=typeof(GalaxyShaderAssets).Assembly;string resource=ResourcePrefix+"galacticdisk-"+CurrentPlatform+".bundle";
+            AssetBundle bundle=null;
+            try
+            {
+                using(var input=assembly.GetManifestResourceStream(resource))if(input!=null)using(var memory=new MemoryStream()){input.CopyTo(memory);bundle=AssetBundle.LoadFromMemory(memory.ToArray());}
+                if(bundle==null)foreach(var path in CandidatePaths(CurrentPlatform,string.IsNullOrEmpty(assembly.Location)?null:Path.GetDirectoryName(assembly.Location),KSPUtil.ApplicationRootPath))if(File.Exists(path)){bundle=AssetBundle.LoadFromFile(path);if(bundle!=null)break;}
+                if(bundle==null)throw new FileNotFoundException("V3 acceleration bundle is unavailable.");
+                physicalAcceleration=bundle.LoadAsset<ComputeShader>("assets/galacticdisk/shaders/galaxyphysicalacceleration.compute");if(physicalAcceleration==null)throw new InvalidOperationException("V3 acceleration kernels are missing.");return physicalAcceleration;
+            }
+            finally{if(bundle!=null)bundle.Unload(false);}
+        }
         internal const string ResourcePrefix = "GalacticDisk.Shaders.";
 
         public static void Load(out Shader volumeShader, out Shader starShader)
@@ -63,10 +79,31 @@ namespace GalacticDisk
             }
             volumeShader=mergerVolume;starShader=mergerStars;
         }
+        internal static void LoadPhysical(out Shader volumeShader,out Shader compositeShader)
+        {
+            if(physicalVolume==null || physicalComposite==null)
+            {
+                var assembly=typeof(GalaxyShaderAssets).Assembly;string resource=ResourcePrefix+"galacticdisk-"+CurrentPlatform+".bundle";
+                Shader[] shaders=assembly.GetManifestResourceInfo(resource)!=null?
+                    LoadShaders(new[]{"galaxyphysicalvolume","galaxyphysicalcomposite"},CurrentPlatform,null,null,assembly.GetManifestResourceStream):
+                    LoadShaders(new[]{"galaxyphysicalvolume","galaxyphysicalcomposite"});
+                physicalVolume=shaders[0];physicalComposite=shaders[1];
+            }
+            volumeShader=physicalVolume;compositeShader=physicalComposite;
+        }
         internal static Shader LoadSingularity()
         {
             if (singularity == null) singularity = LoadShaders(new[] { "galaxysingularity" })[0];
             return singularity;
+        }
+        internal static Shader LoadPhysicalStars()
+        {
+            if(physicalStars==null)
+            {
+                var assembly=typeof(GalaxyShaderAssets).Assembly;string resource=ResourcePrefix+"galacticdisk-"+CurrentPlatform+".bundle";
+                physicalStars=(assembly.GetManifestResourceInfo(resource)!=null?LoadShaders(new[]{"galaxyphysicalstars"},CurrentPlatform,null,null,assembly.GetManifestResourceStream):LoadShaders(new[]{"galaxyphysicalstars"}))[0];
+            }
+            return physicalStars;
         }
 
         internal static string CurrentPlatform

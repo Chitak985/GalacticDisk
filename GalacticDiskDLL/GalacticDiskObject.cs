@@ -24,6 +24,7 @@ namespace GalacticDisk
         public GameObject renderRoot;
         /// <summary> The volumetric renderer used for the volumetric part of the disk </summary>
         public VolumetricDiskRenderer volume;
+        internal PhysicalDiskRenderer physical;
         public StableParticleRenderer stableParticles;
         /// <summary> Texture used by disk particles </summary>
         public Texture2D ownedTexture;
@@ -116,13 +117,14 @@ namespace GalacticDisk
             
             // Dispose of all volumetric resources
             volume?.DisposeResources();
+            physical?.DisposeResources();
             stableParticles?.DisposeResources();
             
             // Release object, material, and texture
             Release(renderRoot); Release(material); Release(ownedTexture);
             
             // Null everything else for garbage collector
-            renderRoot = null; volume = null; stableParticles = null; ps = null; psR = null;
+            renderRoot = null; volume = null; physical = null; stableParticles = null; ps = null; psR = null;
             material = null; ownedTexture = null; particles = null;
         }
         /// <summary> Release the entire disk by destroying the object </summary>
@@ -157,8 +159,11 @@ namespace GalacticDisk
             // - Root is gone
             // - It is not active
             // - Uses volumetric rendering but its not enabled/working
+            bool volumeReady = config.renderMode != DiskRenderMode.Volumetric || (config.volume.rendererVersion == 3
+                ? physical != null && physical.IsReady
+                : volume != null && volume.IsReady);
             if (renderRoot == null || !renderRoot.activeSelf ||
-                (config.renderMode == DiskRenderMode.Volumetric && (volume == null || !volume.IsReady)))
+                (config.renderMode == DiskRenderMode.Volumetric && !volumeReady))
             {
                 try
                 {

@@ -6,15 +6,15 @@ using UnityEngine;
 
 public class KSPAddon : Attribute
 {
-    public enum Startup { SpaceCentre, MainMenu }
+    public enum Startup { Instantly, SpaceCentre, MainMenu }
     public KSPAddon(Startup startup, bool once) { }
 }
-public enum GameScenes { MAINMENU, SPACECENTER, FLIGHT, TRACKSTATION }
+public enum GameScenes { LOADING, MAINMENU, SPACECENTER, FLIGHT, TRACKSTATION }
 public static class HighLogic { public static GameScenes LoadedScene = GameScenes.SPACECENTER; }
 public class MainMenuEnvLogic : MonoBehaviour { public Camera landscapeCamera; }
 public class GalaxyCubeControl : MonoBehaviour { }
 public class GalaxyCameraControl : MonoBehaviour { }
-public static class KSPUtil { public static string ApplicationRootPath; }
+public static class KSPUtil { public static string ApplicationRootPath {get;set;} }
 public static class Planetarium { public static double time; public static Quaternion Rotation = Quaternion.identity; public static double GetUniversalTime() { return time; } }
 public class Orbit { public Vector3 normal = Vector3.forward; public Vector3 GetOrbitNormal() { return normal; } }
 public class CelestialBody : MonoBehaviour
@@ -48,14 +48,26 @@ public static class FlightGlobals
 public class ConfigNode
 {
     public string name;
-    private readonly Dictionary<string, string> values = new Dictionary<string, string>();
+    public sealed class Value { public string name,value; }
+    public readonly List<Value> values=new List<Value>();
+    private readonly Dictionary<string, string> storedValues = new Dictionary<string, string>();
     private readonly List<ConfigNode> nodes = new List<ConfigNode>();
     public ConfigNode(string name = "") { this.name = name; }
-    public void AddValue(string key, object value) { values[key] = Convert.ToString(value, CultureInfo.InvariantCulture); }
-    public bool HasValue(string key) { return values.ContainsKey(key); }
-    public string GetValue(string key) { string value; return values.TryGetValue(key, out value) ? value : null; }
+    public void AddValue(string key, object value) { string raw=Convert.ToString(value,CultureInfo.InvariantCulture);storedValues[key]=raw;values.Add(new Value{name=key,value=raw}); }
+    public bool HasValue(string key) { return storedValues.ContainsKey(key); }
+    public string GetValue(string key) { string value; return storedValues.TryGetValue(key, out value) ? value : null; }
     public ConfigNode GetNode(string key) { return nodes.Find(node => node.name == key); }
     public ConfigNode[] GetNodes(string key) { return nodes.FindAll(node => node.name == key).ToArray(); }
+    public ConfigNode[] GetNodes() { return nodes.ToArray(); }
+    public void AddNode(ConfigNode node) { nodes.Add(node); }
+    public void RemoveNodes(string key) { nodes.RemoveAll(node=>node.name==key); }
+    public void RemoveValue(string key) { storedValues.Remove(key);values.RemoveAll(v=>v.name==key); }
+    public override string ToString()
+    {
+        var text=new System.Text.StringBuilder();if(name.Length>0)text.Append(name).Append("\n{\n");
+        foreach(var entry in values)text.Append("    ").Append(entry.name).Append(" = ").Append(entry.value).Append('\n');
+        foreach(var node in nodes)text.Append(node.ToString());if(name.Length>0)text.Append("}\n");return text.ToString();
+    }
     public static ConfigNode Parse(string text)
     {
         var root = new ConfigNode();
@@ -75,10 +87,20 @@ public class ConfigNode
 }
 public class GameDatabase
 {
+    public bool ready=true;
+    public bool IsReady(){return ready;}
     public static GameDatabase Instance = new GameDatabase();
     public readonly List<ConfigNode> nodes = new List<ConfigNode>();
     public ConfigNode[] GetConfigNodes(string name) { return nodes.FindAll(node => node.name == name).ToArray(); }
     public Texture2D GetTexture(string path, bool normal) { return null; }
+}
+public class LoadingSystem:MonoBehaviour
+{
+    public virtual bool IsReady(){return true;}public virtual void StartLoad(){}public virtual float LoadWeight(){return 1;}public virtual float ProgressFraction(){return 1;}public virtual string ProgressTitle(){return "Loading";}
+}
+public class LoadingScreen:MonoBehaviour
+{
+    public static LoadingScreen Instance;public readonly List<LoadingSystem> loaders=new List<LoadingSystem>();
 }
 public class TestEvent { public void Add(Action callback) { } public void Remove(Action callback) { } }
 public class TestEvent<T>
