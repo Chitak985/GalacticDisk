@@ -466,6 +466,7 @@ namespace GalacticDisk
 
             // Divided by renderScale so it doesn't affect objectScale
             float invRenderScale = 1f / c.renderScale;
+            var distribution=c.particleDistributionFix?new StarDistribution.AreaSampler(c.galaxyRadius,c.diskScaleLengthFraction):default(StarDistribution.AreaSampler);
 
             // Generate all of the stars
             for (int i = 0; i < c.starCount; i++)
@@ -474,7 +475,7 @@ namespace GalacticDisk
                 bool isBulge = UnityEngine.Random.value < c.bulgeFraction;
 
                 // Get position (and if star is interarm)
-                Vector3 pos = isBulge ? GenerateBulgeStar(c) : GenerateDiskStar(c, out isInterarm);
+                Vector3 pos = isBulge ? GenerateBulgeStar(c) : GenerateDiskStar(c, out isInterarm,distribution);
                 particles[i].position = pos * invRenderScale;
 
                 // Get star size
@@ -504,10 +505,13 @@ namespace GalacticDisk
         private static readonly Func<float> NextDiskRandom = () => UnityEngine.Random.value;
         /// <summary> Generate a disk star's position </summary>
         public static Vector3 GenerateDiskStar(GalaxyConfig c, out bool isInterarm)
+            => GenerateDiskStar(c,out isInterarm,c.particleDistributionFix?new StarDistribution.AreaSampler(c.galaxyRadius,c.diskScaleLengthFraction):default(StarDistribution.AreaSampler));
+
+        private static Vector3 GenerateDiskStar(GalaxyConfig c,out bool isInterarm,StarDistribution.AreaSampler distribution)
         {
             isInterarm = false;
 
-            float r = StarDistribution.DiskRadius(c.galaxyRadius, c.diskScaleLengthFraction, NextDiskRandom);
+            float r = c.particleDistributionFix ? distribution.Next(NextDiskRandom) : StarDistribution.DiskRadius(c.galaxyRadius, c.diskScaleLengthFraction, NextDiskRandom);
 
             float angle;
             if (c.armCount <= 0 || UnityEngine.Random.value < c.interarmFraction)

@@ -23,6 +23,8 @@ namespace GalacticDisk
         private readonly Dictionary<Renderer,bool> skyboxRenderers = new Dictionary<Renderer,bool>();
         private readonly Dictionary<GameObject,bool> skyboxObjects = new Dictionary<GameObject,bool>();
         private bool skyboxSubscribed;
+        private float nextSkyboxDiscovery;
+        internal int SkyboxDiscoveries{get;private set;}
         private static readonly Type environmentType = typeof(HighLogic).Assembly.GetType("MainMenuEnvLogic");
         private static readonly Type galaxyCubeType = typeof(HighLogic).Assembly.GetType("GalaxyCubeControl");
         private static readonly Type galaxyCameraType = typeof(HighLogic).Assembly.GetType("GalaxyCameraControl");
@@ -126,11 +128,14 @@ namespace GalacticDisk
         }
         private void LateUpdate()
         {
-            if (HidesSkybox) UpdateSkybox();
+            if (HidesSkybox){if(Time.realtimeSinceStartup>=nextSkyboxDiscovery)UpdateSkybox();}
             else if (skyboxSubscribed) RestoreSkybox();
         }
         private void UpdateSkybox()
         {
+            // Existing objects/cameras are enforced by onPreCull. Only discovery
+            // needs a scene search, including for late-created menu prefabs.
+            nextSkyboxDiscovery=Time.realtimeSinceStartup+1f;SkyboxDiscoveries++;
             // Menu prefabs can use a plain GalaxyCube/MainMenuGalaxy hierarchy
             // without GalaxyCubeControl. Disable that hierarchy independently of scripts.
             HideNamedSkybox("GalaxyCube");

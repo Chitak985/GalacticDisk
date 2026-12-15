@@ -22,6 +22,7 @@ namespace GalacticDisk
             { "planet", "planet" },
             { "silenceNoBodyError", "silenceNoBodyError" },
             { "cacheToDisk", "cacheToDisk" },
+            { "particleDistributionFix", "particleDistributionFix" },
             { "innerRingRadius", "innerRingRadius" },
             { "ringRadius", "galaxyRadius" },
             { "ringThickness", "diskThickness" },

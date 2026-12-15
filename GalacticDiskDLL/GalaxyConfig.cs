@@ -14,6 +14,7 @@ namespace GalacticDisk
         public bool silenceNoBodyError = false;
         public bool cacheToDisk = false;
         public bool useParticleSeed = false;
+        public bool particleDistributionFix = true;
         public bool randomMainMenuDisk = false;
         public float mainMenuScale = 1f;
         public Vector3 mainMenuPosition = Vector3.zero;
@@ -123,6 +124,7 @@ namespace GalacticDisk
             c.silenceNoBodyError = GetBool(node, "silenceNoBodyError", c.silenceNoBodyError);
             c.cacheToDisk = GetBool(node, "cacheToDisk", false);
             c.useParticleSeed = GetBool(node, "useParticleSeed", false);
+            c.particleDistributionFix = GetBool(node, "particleDistributionFix", true);
             c.randomMainMenuDisk = GetBool(node, "randomMainMenuDisk", c.randomMainMenuDisk);
             c.mainMenuScale = GetFloat(node, "mainMenuScale", c.mainMenuScale);
             c.mainMenuPosition = GetVector(node, "mainMenuPosition", c.mainMenuPosition);

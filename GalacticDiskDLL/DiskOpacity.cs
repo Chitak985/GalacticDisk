@@ -29,8 +29,12 @@ namespace GalacticDisk
             float inside = config.insideOpacityMultiplier == 1f ? 1f :
                 Mathf.Lerp(1f, config.insideOpacityMultiplier, InsideWeight(config, cameraInGalaxy));
 
-            // If no atmosphere multipliers then return the inside disk multiplier
-            if (config.atmosphereOpacityMultiplier == 1f && config.atmosphereNightOpacityMultiplier == 1f) return inside;
+            return inside * EvaluateAtmosphere(config,camera);
+        }
+
+        internal static float EvaluateAtmosphere(GalaxyConfig config,Camera camera)
+        {
+            if (config.atmosphereOpacityMultiplier == 1f && config.atmosphereNightOpacityMultiplier == 1f) return 1f;
 
             // Get the position of the observer in local space
             Vector3d observer = ScaledSpace.ScaledToLocalSpace(camera.transform.position);
@@ -41,7 +45,7 @@ namespace GalacticDisk
                 observer = FlightCamera.fetch.mainCamera.transform.position;
 
             // Return the combined inside and atmosphere multipliers
-            return inside * AtmosphereMultiplier(config, observer);
+            return AtmosphereMultiplier(config, observer);
         }
 
         /// <summary> Get the weight of the inside disk opacity multiplier based on position inside the disk </summary>

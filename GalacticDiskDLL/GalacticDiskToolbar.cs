@@ -52,6 +52,7 @@ namespace GalacticDisk
         private bool silenceNoBodyError = false;
         private bool cacheToDisk = false;
         private bool useParticleSeed = false;
+        private bool particleDistributionFix = true;
         private bool randomMainMenuDisk = false, showMainMenu;
         private string mainMenuScale = "1", mainMenuPosition = "0, 0, 0", mainMenuRotation = "0, 0, 0";
         private string galaxyRadius = "100";
@@ -199,6 +200,7 @@ namespace GalacticDisk
             {
                 silenceNoBodyError = GUILayout.Toggle(silenceNoBodyError, " Silently skip if the parent body is missing");
                 cacheToDisk = GUILayout.Toggle(cacheToDisk, " Cache particle / V1/V2 data on disk");
+                particleDistributionFix = GUILayout.Toggle(particleDistributionFix, " Fix particle distribution (Particles / V1/V2)");
                 if(!isRing && renderMode==DiskRenderMode.Particles)useParticleSeed=GUILayout.Toggle(useParticleSeed," Use configured seed for particle layout");
                 starCount = LabeledField(isRing ? "Particle count" : "Star count", starCount);
                 if (isRing) innerRingRadius = LabeledField("Inner ring radius", innerRingRadius);
@@ -589,6 +591,7 @@ namespace GalacticDisk
                 $"    silenceNoBodyError = {VolumeConfig.Format(cfg.silenceNoBodyError)}\n" +
                 $"    cacheToDisk = {VolumeConfig.Format(cfg.cacheToDisk)}\n" +
                 $"    useParticleSeed = {VolumeConfig.Format(cfg.useParticleSeed)}\n" +
+                $"    particleDistributionFix = {VolumeConfig.Format(cfg.particleDistributionFix)}\n" +
                 $"    randomMainMenuDisk = {VolumeConfig.Format(cfg.randomMainMenuDisk)}\n" +
                 $"    mainMenuScale = {VolumeConfig.Format(cfg.mainMenuScale)}\n" +
                 $"    mainMenuPosition = {VolumeConfig.Format(cfg.mainMenuPosition)}\n" +
@@ -646,6 +649,7 @@ namespace GalacticDisk
             silenceNoBodyError = cfg.silenceNoBodyError;
             cacheToDisk = cfg.cacheToDisk;
             useParticleSeed = cfg.useParticleSeed;
+            particleDistributionFix = cfg.particleDistributionFix;
             randomMainMenuDisk = cfg.randomMainMenuDisk;
             mainMenuScale = VolumeConfig.Format(cfg.mainMenuScale);
             mainMenuPosition = VolumeConfig.Format(cfg.mainMenuPosition);

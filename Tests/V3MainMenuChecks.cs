@@ -49,7 +49,7 @@ public static class V3MainMenuChecks
             if(stage==0)
             {
                 Check(menu!=null&&menu.DiskRoot!=null,"Actual addon creates a V3 menu disk before bodies exist");var owner=menu.DiskRoot.GetComponent<GalacticDiskObject>();renderRoot=owner.renderRoot;physical=owner.physical;Check(physical!=null&&physical.IsReady,"V3 resources are ready");
-                if(!SessionState.GetBool(Key+".healthOnly",false))Backbuffer();wait=frame+100;stage=1;return;
+                if(!SessionState.GetBool(Key+".healthOnly",false)){Backbuffer();DiscoveryBenchmark();}wait=frame+100;stage=1;return;
             }
             if(stage==1)
             {
@@ -76,6 +76,15 @@ public static class V3MainMenuChecks
         Check(pixels!=null,"Display camera completed rendering");double sum=0;float peak=0;foreach(var pixel in pixels){sum+=pixel.r+pixel.g+pixel.b;peak=Mathf.Max(peak,pixel.r,pixel.g,pixel.b);}
         Debug.Log("V3_MENU_STACK: "+w+"x"+h+" sum="+sum+" draws="+physical.FullFrameRenders+" reuses="+physical.CachedFrameReuses);
         Directory.CreateDirectory("V3MainMenuVerification");PhysicalRendererChecks.Save(pixels,w,h,"MenuCameraStack","V3MainMenuVerification");Check(sum>100&&peak>.1f,"Cached V3 galaxy is visible through the camera stack");
+    }
+    private static void DiscoveryBenchmark()
+    {
+        var clutter=new GameObject("Menu discovery benchmark hierarchy");for(int i=0;i<5000;i++)new GameObject("Menu scenery "+i).transform.SetParent(clutter.transform,false);
+        var method=typeof(MainMenuGalaxy).GetMethod("UpdateSkybox",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);var late=typeof(MainMenuGalaxy).GetMethod("LateUpdate",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+        var timer=System.Diagnostics.Stopwatch.StartNew();for(int i=0;i<30;i++)method.Invoke(menu,null);timer.Stop();double scanning=timer.Elapsed.TotalMilliseconds/30;int discoveries=menu.SkyboxDiscoveries;
+        timer.Restart();for(int i=0;i<1000;i++)late.Invoke(menu,null);timer.Stop();double steady=timer.Elapsed.TotalMilliseconds/1000;
+        Check(menu.SkyboxDiscoveries==discoveries,"Steady menu updates do not repeat scene-wide skybox discovery");UnityEngine.Object.DestroyImmediate(clutter);
+        Directory.CreateDirectory("V3MainMenuVerification");File.WriteAllText("V3MainMenuVerification/DiscoveryBenchmark.txt","Native Unity 2019; 5000 extra menu GameObjects, no render/readback in timed regions.\nPrevious equivalent (forced full discovery every update): "+scanning.ToString("F5")+" ms/update.\nThrottled steady LateUpdate: "+steady.ToString("F5")+" ms/update.\nDiscovery runs once per second; known skyboxes and new camera clear flags remain enforced by onPreCull. Microbenchmark of this mod's CPU work, not KSP FPS.\n");
     }
     private static void Check(bool value,string message){checks++;if(!value)throw new Exception("V3 main menu check failed: "+message);}
     private static void Fail(Exception error){Debug.LogException(error);SessionState.SetBool(Key+".failed",true);if(menu!=null)UnityEngine.Object.DestroyImmediate(menu.gameObject);EditorApplication.isPlaying=false;}

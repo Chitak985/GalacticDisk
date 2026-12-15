@@ -12,7 +12,7 @@ namespace GalacticDisk
         internal const int Kind=6;
         internal static int Hits;
         private sealed class Data { internal ParticleSystem.Particle[] particles;internal UnityEngine.Random.State after; }
-        private static readonly string[] fields={"starCount","galaxyRadius","diskThickness","minStarSize","maxStarSize","armCount","armTightness","armWidth","armConcentration","interarmFraction","bulgeFraction","bulgeScaleX","bulgeScaleY","bulgeScaleZ","colorBulge","colorArms","colorInterarm","armHighlightColor","armHighlightChance","diskScaleLengthFraction","renderScale"};
+        private static readonly string[] fields={"starCount","particleDistributionFix","galaxyRadius","diskThickness","minStarSize","maxStarSize","armCount","armTightness","armWidth","armConcentration","interarmFraction","bulgeFraction","bulgeScaleX","bulgeScaleY","bulgeScaleZ","colorBulge","colorArms","colorInterarm","armHighlightColor","armHighlightChance","diskScaleLengthFraction","renderScale"};
         internal static string Key(GalaxyConfig c,UnityEngine.Random.State before)
         {
             if(c.isRing)return "Classic ring particles|"+LegacyBakeCache.StarKey(VolumeConfig.SettingsFor(c),null)+"|renderScale="+VolumeConfig.Format(c.renderScale);

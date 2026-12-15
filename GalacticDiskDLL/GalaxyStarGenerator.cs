@@ -33,6 +33,8 @@ namespace GalacticDisk
             float truncatedCdf = 1f - Mathf.Exp(-settings.galaxyRadius / scaleLength);
             bool areaWeighted = settings.rendererVersion == 2 && !settings.isRing;
             System.Func<float> nextRadius = areaWeighted ? (System.Func<float>)(() => Next(random)) : null;
+            System.Func<float> fixedRandom = settings.particleDistributionFix ? (System.Func<float>)(() => Next(random)) : null;
+            var corrected = settings.particleDistributionFix ? new StarDistribution.AreaSampler(settings.galaxyRadius,settings.diskScaleLengthFraction,settings.isRing?settings.innerRingRadius:0) : default(StarDistribution.AreaSampler);
 
             // Generate the star particles
             for (int i = 0; i < particles.Length; i++)
@@ -66,7 +68,7 @@ namespace GalacticDisk
                 else
                 {  // Normal star particle
                     // Preserve the legacy/ring layout; V2 samples surface density by area.
-                    float r = settings.isRing ? settings.innerRingRadius - scaleLength * Mathf.Log(1f - Next(random) *
+                    float r = settings.particleDistributionFix ? corrected.Next(fixedRandom) : settings.isRing ? settings.innerRingRadius - scaleLength * Mathf.Log(1f - Next(random) *
                         (1f - Mathf.Exp(-(settings.galaxyRadius - settings.innerRingRadius) / scaleLength))) :
                         areaWeighted ? StarDistribution.DiskRadius(settings.galaxyRadius, settings.diskScaleLengthFraction, nextRadius) :
                         -scaleLength * Mathf.Log(1f - Next(random) * truncatedCdf);
@@ -92,7 +94,7 @@ namespace GalacticDisk
                     // Use the inner radius if generating a ring
                     if (settings.isRing)
                         r = Mathf.Clamp(r, settings.innerRingRadius, settings.galaxyRadius);
-                    else if (!areaWeighted)
+                    else if (!areaWeighted && !settings.particleDistributionFix)
                         r = Mathf.Clamp(r + (Next(random) - 0.5f) * settings.galaxyRadius * 0.012f, 0f, settings.galaxyRadius);
                     
                     position = new Vector3(

@@ -16,6 +16,7 @@ namespace GalacticDisk
         [Header("Galaxy volumetric renderer (1 preserves existing configs)")]
         public int rendererVersion = 1;
         public bool cacheToDisk=false;
+        public bool particleDistributionFix=true;
         [Min(0f)] public float diffuseDiskIntensity = 1f;
         [Min(0f)] public float bulgeIntensity = 1f;
         [Min(0f)] public float armIntensity = 1f;

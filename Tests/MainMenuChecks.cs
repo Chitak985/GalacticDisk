@@ -254,7 +254,7 @@ public static class MainMenuChecks
         Check(backgroundCamera.clearFlags == CameraClearFlags.Depth && backgroundCamera.backgroundColor == Color.black,"Separate KSP star camera retains depth-only stacking and a black background");
         Check(!skyboxCube.enabled && !disabledSkyboxCube.enabled && scenery.enabled,"Only stock skybox renderers are hidden");
         Check(RenderSettings.skybox == skyMaterial,"Shared sky material remains intact for other scenes");
-        var lateCube = NamedSkybox("GalaxyCube(Clone)"); Invoke(menu,"LateUpdate");
+        var lateCube = NamedSkybox("GalaxyCube(Clone)");typeof(MainMenuGalaxy).GetField("nextSkyboxDiscovery",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(menu,0f);Invoke(menu,"LateUpdate");
         Check(!lateCube.activeSelf,"A GalaxyCube hierarchy created after selection is also hidden");
         namedSkybox.SetActive(true); Capture(landscape,"Reactivated-Skybox.png");
         Check(!namedSkybox.activeSelf && cornerBrightness == 0,"Background reactivation is suppressed before camera rendering");

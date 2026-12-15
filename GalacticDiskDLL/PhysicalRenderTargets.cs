@@ -43,7 +43,9 @@ namespace GalacticDisk
             RenderTargetIdentifier radiance=cache?new RenderTargetIdentifier(state.cachedRadiance):new RenderTargetIdentifier(state.radiance);
             RenderTargetIdentifier transmission=cache?new RenderTargetIdentifier(state.cachedTransmission):new RenderTargetIdentifier(state.transmission);
             RenderTargetIdentifier stars=split?(cache?new RenderTargetIdentifier(state.cachedStars):new RenderTargetIdentifier(state.stars)):radiance;
-            if(!cache){commands.GetTemporaryRT(state.radiance,w,h,24,FilterMode.Bilinear,RenderTextureFormat.ARGBFloat,RenderTextureReadWrite.Linear);commands.GetTemporaryRT(state.transmission,w,h,0,FilterMode.Bilinear,RenderTextureFormat.ARGBFloat,RenderTextureReadWrite.Linear);if(split)commands.GetTemporaryRT(state.stars,width,height,24,FilterMode.Bilinear,RenderTextureFormat.ARGBFloat,RenderTextureReadWrite.Linear);}
+            // The compositor performs depth-aware interpolation explicitly. Hardware
+            // bilinear filtering would mix depth/black foreground before rejection.
+            if(!cache){commands.GetTemporaryRT(state.radiance,w,h,24,FilterMode.Point,RenderTextureFormat.ARGBFloat,RenderTextureReadWrite.Linear);commands.GetTemporaryRT(state.transmission,w,h,0,FilterMode.Point,RenderTextureFormat.ARGBFloat,RenderTextureReadWrite.Linear);if(split)commands.GetTemporaryRT(state.stars,width,height,24,FilterMode.Bilinear,RenderTextureFormat.ARGBFloat,RenderTextureReadWrite.Linear);}
             int draws=1;
             if(draw)
             {
@@ -62,6 +64,7 @@ namespace GalacticDisk
             if(split)commands.SetGlobalTexture("_GDPhysicalStars",stars);
             commands.SetGlobalFloat("_GDPhysicalSeparateStars",split?1:0);commands.SetGlobalFloat("_GDPhysicalMaskForeground",cache?1:0);
             commands.SetGlobalFloat("_GDPhysicalLowResolution",(!cache&&(w!=width||h!=height))?1:0);
+            commands.SetGlobalVector("_GDPhysicalDepthParams",new Vector4(camera.nearClipPlane,camera.farClipPlane,camera.orthographic?1:0,SystemInfo.usesReversedZBuffer?1:0));
             commands.SetGlobalVector("_GDPhysicalVolumeSize",new Vector4(w,h,1f/w,1f/h));
             return draws;
         }

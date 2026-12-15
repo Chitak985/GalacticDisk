@@ -21,6 +21,9 @@ public static class RendererVersionChecks
             foreach (string kind in new[] { "Spiral", "Bulge", "Ring", "Particles" })
             {
                 var config = LegacyConfig(kind);
+                // Historical captures exercise the explicit compatibility path;
+                // corrected default placement is checked by ParticleDistributionChecks.
+                config.particleDistributionFix = false;
                 UnityEngine.Random.InitState(7391);
                 var root = new GameObject("Version verification "+kind) { layer = 10 };
                 GalacticDiskGenerator.RegenerateDisk(root,config); var owner = root.GetComponent<GalacticDiskObject>(); owner.LateUpdate();

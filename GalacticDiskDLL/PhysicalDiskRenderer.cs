@@ -20,7 +20,6 @@ namespace GalacticDisk
         private readonly Dictionary<Camera,CameraState> cameras=new Dictionary<Camera,CameraState>();
         private readonly List<Camera> stale=new List<Camera>();
         private GalaxyConfig config;
-        private GalaxyConfig opacityConfig;
         private PhysicalGalaxyConfig options;
         private PhysicalGalaxyCache.Entry entry;
         private PhysicalStellarCache.Entry stellarEntry;
@@ -44,7 +43,6 @@ namespace GalacticDisk
             if(PhysicalStartupLoading.Prepared(options.Key))options.cacheToDisk=true;
             observationGeometryScale=options.observation==null?1:(float)options.observation.GeometryScale;
             observationRadianceScale=options.observation==null?1:(float)options.observation.RadianceScale;
-            opacityConfig=config.Copy();opacityConfig.insideOpacityMultiplier=1;
             if(!SystemInfo.supports3DTextures||!SystemInfo.SupportsTextureFormat(TextureFormat.RGBAFloat)||!SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.ARGBFloat)||SystemInfo.supportedRenderTargetCount<2)
                 throw new NotSupportedException("V3 requires 3D float textures and two HDR render targets.");
             Shader a,b;GalaxyShaderAssets.LoadPhysical(out a,out b);
@@ -120,11 +118,7 @@ namespace GalacticDisk
             p.SetVector("_PhysicalPixelSize",new Vector4(Mathf.Max(1,camera.pixelWidth),Mathf.Max(1,camera.pixelHeight),0,0));
             camera.depthTextureMode|=DepthTextureMode.Depth;p.SetFloat("_PhysicalUseDepth",1);
             // Legacy artist fades remain display effects, never physical dust coefficients.
-            float visible=DiskOpacity.Evaluate(opacityConfig,camera,Vector3.zero);
-            float inside=0;
-            if(config.insideOpacityMultiplier!=1)
-                foreach(var shape in entry.field.model.stars)if(shape.bounds.Contains(local))inside=Mathf.Max(inside,Membership(shape,local));
-            visible*=Mathf.Lerp(1,config.insideOpacityMultiplier,inside);
+            float visible=PresentationOpacity(camera,local);
             var commands=state.commands;commands.Clear();
             if(visible<=0){DiskRenderOrder.Hide(camera,commands);return;}
             int draws=PrepareRenderTargets(camera,state,p,detail,offset,rotation);
@@ -150,6 +144,16 @@ namespace GalacticDisk
             }
             return GalaxyStructureV2.Smooth(options.stellarDetailStartPixels,options.stellarDetailFullPixels,(float)Math.Min(1e10,pixels));
         }
+        internal float PresentationOpacity(Camera camera,Vector3 local)
+        {
+            float inside=0;
+            if(config.insideOpacityMultiplier!=1)
+            {
+                foreach(var shape in entry.field.model.stars)if(shape.bounds.Contains(local))inside=Mathf.Max(inside,Membership(shape,local));
+                foreach(var shape in entry.field.model.dust)if(shape.bounds.Contains(local))inside=Mathf.Max(inside,DiskMembership(shape,shape.inverse.MultiplyPoint3x4(local),shape.geometry));
+            }
+            return Mathf.Lerp(1,config.insideOpacityMultiplier,inside)*DiskOpacity.EvaluateAtmosphere(config,camera);
+        }
         private static float Membership(PhysicalShape shape,Vector3 point)
         {
             var pop=(PhysicalPopulation)shape.geometry;Vector3 q=shape.inverse.MultiplyPoint3x4(point);
@@ -168,9 +172,17 @@ namespace GalacticDisk
                 float cutoff=pop.profile==PhysicalProfile.Ferrers?1:pop.ellipsoidCutoff;
                 return 1-GalaxyStructureV2.Smooth(0.6f*cutoff,cutoff,m);
             }
+            return DiskMembership(shape,q,pop);
+        }
+        private static float DiskMembership(PhysicalShape shape,Vector3 q,PhysicalGeometry geometry)
+        {
             float r=new Vector2(q.x,q.z).magnitude,armOffset;shape.ArmFactor(q.x,q.z,out armOffset);
-            float y=Mathf.Abs(q.y-pop.Midplane(r,Mathf.Atan2(q.z,q.x))-armOffset)/pop.Height(r);
-            return (1-GalaxyStructureV2.Smooth(pop.outerRadiusKpc-pop.edgeWidthKpc,pop.outerRadiusKpc,r))*(1-GalaxyStructureV2.Smooth(2,4,y));
+            float y=Mathf.Abs(q.y-geometry.Midplane(r,Mathf.Atan2(q.z,q.x))-armOffset)/geometry.Height(r);
+            float radial=1-GalaxyStructureV2.Smooth(geometry.outerRadiusKpc-geometry.edgeWidthKpc,geometry.outerRadiusKpc,r);
+            if(geometry.innerHoleKpc>0)radial*=GalaxyStructureV2.Smooth(.8f*geometry.innerHoleKpc,1.2f*geometry.innerHoleKpc,r);
+            var population=geometry as PhysicalPopulation;
+            if(population!=null&&population.profile==PhysicalProfile.Ring)radial*=1-GalaxyStructureV2.Smooth(2,4,Mathf.Abs(r-population.ringRadiusKpc)/population.ringSigmaKpc);
+            return radial*(1-GalaxyStructureV2.Smooth(2,4,y));
         }
         private static Vector3 Abs(Vector3 p){return new Vector3(Mathf.Abs(p.x),Mathf.Abs(p.y),Mathf.Abs(p.z));}
         private void Prune(){stale.Clear();foreach(var c in cameras)if(c.Key==null)stale.Add(c.Key);foreach(var c in stale)Remove(c);}
