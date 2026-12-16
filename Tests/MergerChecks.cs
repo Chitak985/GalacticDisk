@@ -55,6 +55,30 @@ public static class MergerChecks
             byte[] exterior=Capture(camera,"Exterior.png",960,640);
             Debug.Log("MERGER_DRAW: light="+Light(exterior)+" draws="+DiskRenderOrder.Stats(camera).detailDraws+" disks="+DiskRenderOrder.Stats(camera).detailedDisks+" ready="+merger.Ready+" bounds="+merger.DrawBounds+" buffers="+camera.GetCommandBuffers(DiskRenderOrder.DrawEvent).Length);
             Check(Light(exterior)>100000,"The actual merger shader renders visible galaxies and bridge");
+            var eye=camera.transform.position;var view=camera.transform.rotation;
+            var frameReference=Capture(camera,"Frame-reference.png",480,320);
+            foreach(var frame in new[]{Quaternion.Euler(31,73,-17),Quaternion.Euler(-27,-138,45)})
+            {
+                Planetarium.Rotation=frame;body1.scaledBody.transform.position=frame*Vector3.left*55;body2.scaledBody.transform.position=frame*Vector3.right*55;
+                camera.transform.position=frame*eye;camera.transform.rotation=frame*view;
+                var image=Capture(camera,"Frame-rotated.png",480,320);long error=0;for(int i=0;i<image.Length;i++)error+=Math.Abs(image[i]-frameReference[i]);
+                Check(error<Light(frameReference)*.01,"V2 shared merger image stays fixed under a common world-frame rotation");
+            }
+            // When disk up is parallel to the separation, the fallback axes must rotate too.
+            var oldEuler=new Vector3(first.config.rotationX,first.config.rotationY,first.config.rotationZ);
+            first.config.rotationX=first.config.rotationY=0;first.config.rotationZ=-90;
+            Quaternion? basis=null;
+            foreach(var frame in new[]{Quaternion.identity,Quaternion.Euler(41,39,73),Quaternion.Euler(-13,-151,-49)})
+            {
+                Planetarium.Rotation=frame;body1.scaledBody.transform.position=frame*Vector3.left*55;body2.scaledBody.transform.position=frame*Vector3.right*55;
+                first.LateUpdate();second.LateUpdate();Check(merger.IsManaging(first.volume),"Degenerate-up merger layout is valid");
+                var rotation=(Quaternion)typeof(MergerDiskRenderer).GetField("frameRotation",BindingFlags.NonPublic|BindingFlags.Instance).GetValue(merger);
+                if(basis==null)basis=rotation;else Check(Quaternion.Angle(rotation,frame*basis.Value)<.05f,"Fallback merger basis belongs to the inertial sky frame");
+            }
+            first.config.rotationX=oldEuler.x;first.config.rotationY=oldEuler.y;first.config.rotationZ=oldEuler.z;
+            Planetarium.Rotation=Quaternion.identity;body1.scaledBody.transform.position=Vector3.left*55;body2.scaledBody.transform.position=Vector3.right*55;first.LateUpdate();second.LateUpdate();
+            camera.transform.position=eye;camera.transform.rotation=view;
+
             int pink=0;for(int i=0;i<exterior.Length;i+=3)if(exterior[i]>230&&exterior[i+1]<15&&exterior[i+2]>230)pink++;
             Check(pink<100,"No unsupported pink shader output");
             var stats=DiskRenderOrder.Stats(camera);Check(stats.detailedDisks==1 && stats.detailDraws>=4,"One shared volume plus the existing galaxy/bridge meshes, no duplicate galaxy volumes");

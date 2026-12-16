@@ -176,8 +176,10 @@ namespace GalacticDisk
             separation=(float)distance;
             Vector3 right=new Vector3((float)(dx/distance),(float)(dy/distance),(float)(dz/distance));
             Vector3 up=first.transform.up-right*Vector3.Dot(first.transform.up,right);
-            if(up.sqrMagnitude<0.0001f)up=Vector3.up-right*Vector3.Dot(Vector3.up,right);
-            if(up.sqrMagnitude<0.0001f)up=Vector3.forward-right*Vector3.Dot(Vector3.forward,right);
+            Quaternion reference=DiskReferenceFrame.Rotation;
+            Vector3 referenceUp=reference*Vector3.up,referenceForward=reference*Vector3.forward;
+            if(up.sqrMagnitude<0.0001f)up=referenceUp-right*Vector3.Dot(referenceUp,right);
+            if(up.sqrMagnitude<0.0001f)up=referenceForward-right*Vector3.Dot(referenceForward,right);
             up.Normalize();frameRotation=Quaternion.LookRotation(Vector3.Cross(right,up),up);
             Transform root=transform.parent;
             root.position=new Vector3((float)((double)a.x+dx*0.5),(float)((double)a.y+dy*0.5),(float)((double)a.z+dz*0.5));

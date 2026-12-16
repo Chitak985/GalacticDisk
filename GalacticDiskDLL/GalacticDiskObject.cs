@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using UnityEngine;
 using System.Collections.Generic;
 
@@ -259,7 +259,10 @@ namespace GalacticDisk
         {
             Quaternion rotation = diskRotation;
             if (config.inheritBodyRotation && orbitBody != null && orbitBody.scaledBody != null)
+                // The body's scaled rotation already contains KSP's world-frame rotation.
                 rotation = orbitBody.scaledBody.transform.rotation * rotation;
+            else
+                rotation = DiskReferenceFrame.Rotation * rotation;
             Quaternion current = transform.rotation;
             if (current.x != rotation.x || current.y != rotation.y || current.z != rotation.z || current.w != rotation.w)
                 transform.rotation = rotation;

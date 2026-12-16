@@ -87,6 +87,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="GalacticDiskObject.cs" />
+    <Compile Include="DiskReferenceFrame.cs" />
     <Compile Include="GalacticDiskToolbar.cs" />
     <Compile Include="GalaxyConfig.cs" />
     <Compile Include="Main.cs" />

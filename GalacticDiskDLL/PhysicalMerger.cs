@@ -69,9 +69,10 @@ namespace GalacticDisk
         internal void Initialize(MergerConfig cfg,GalacticDiskObject first,GalacticDiskObject second)
         {
             config=cfg;
-            a=first;b=second;rendererA=a.physical;rendererB=b.physical;a.SyncRotationForRendering();b.SyncRotationForRendering();rotationA=rendererA.ModelRotation();rotationB=rendererB.ModelRotation();
+            a=first;b=second;rendererA=a.physical;rendererB=b.physical;a.SyncRotationForRendering();b.SyncRotationForRendering();Quaternion toInertial=Quaternion.Inverse(DiskReferenceFrame.Rotation);rotationA=toInertial*rendererA.ModelRotation();rotationB=toInertial*rendererB.ModelRotation();
             if(Math.Abs(rendererA.WorldScale/rendererB.WorldScale-1)>.000001)throw new ArgumentException("V3 merger sources need the same physical distance mapping.");
-            separation=Offset(a,b,rendererA.WorldScale);var merged=PhysicalMergerModel.Build(cfg,a.config,b.config,separation,rotationA,rotationB);
+            // Bake in the inertial frame; the combined disk applies the current frame at draw time.
+            separation=toInertial*Offset(a,b,rendererA.WorldScale);var merged=PhysicalMergerModel.Build(cfg,a.config,b.config,separation,rotationA,rotationB);
             transform.position=a.transform.position;GalacticDiskGenerator.RegenerateDisk(gameObject,merged);combined=GetComponent<GalacticDiskObject>();combined.orbitBody=a.orbitBody;combined.LateUpdate();
             Activate(true);Debug.Log("[GalacticDisk] V3 merger uses one shared physical medium; source local refinements and presentation fades are replaced by the merger settings. Visual stellar/association samples are regenerated on the common grid; celestial bodies are unchanged.");
         }
@@ -85,8 +86,8 @@ namespace GalacticDisk
             if(combined==null)return;
             if(!DiskSceneCache.SceneReady||a==null||b==null||rendererA==null||rendererB==null||a.physical!=rendererA||b.physical!=rendererB||!rendererA.IsReady||!rendererB.IsReady||a.SceneBindingMissing||b.SceneBindingMissing){Activate(false);return;}
             if(!a.SyncScenePosition()||!b.SyncScenePosition()){Activate(false);return;}
-            a.SyncRotationForRendering();b.SyncRotationForRendering();Vector3 current=Offset(a,b,rendererA.WorldScale);
-            if((current-separation).magnitude>Mathf.Max(.0001f,separation.magnitude*1e-6f)||RotationChanged(rotationA,rendererA.ModelRotation())||RotationChanged(rotationB,rendererB.ModelRotation()))
+            a.SyncRotationForRendering();b.SyncRotationForRendering();Quaternion toInertial=Quaternion.Inverse(DiskReferenceFrame.Rotation);Vector3 current=toInertial*Offset(a,b,rendererA.WorldScale);
+            if((current-separation).magnitude>Mathf.Max(.0001f,separation.magnitude*1e-6f)||RotationChanged(rotationA,toInertial*rendererA.ModelRotation())||RotationChanged(rotationB,toInertial*rendererB.ModelRotation()))
             {
                 Activate(false);if(!warned){warned=true;Debug.LogWarning("[GalacticDisk] Static V3 merger geometry changed; original disks restored. Reload the definitions to rebuild the shared medium.");}return;
             }

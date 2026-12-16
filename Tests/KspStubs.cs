@@ -15,7 +15,7 @@ public class MainMenuEnvLogic : MonoBehaviour { public Camera landscapeCamera; }
 public class GalaxyCubeControl : MonoBehaviour { }
 public class GalaxyCameraControl : MonoBehaviour { }
 public static class KSPUtil { public static string ApplicationRootPath {get;set;} }
-public static class Planetarium { public static double time; public static Quaternion Rotation = Quaternion.identity; public static double GetUniversalTime() { return time; } }
+public class Planetarium { public static Planetarium fetch = new Planetarium(); public static double time; public static Quaternion Rotation = Quaternion.identity; public static double GetUniversalTime() { return time; } }
 public class Orbit { public Vector3 normal = Vector3.forward; public Vector3 GetOrbitNormal() { return normal; } }
 public class CelestialBody : MonoBehaviour
 {

@@ -42,13 +42,22 @@ public static class PhysicalMergerChecks
             var actual=PhysicalRendererChecks.Capture(camera,192,192);double red=0,blue=0;foreach(var pixel in actual){var value=QualitySettings.activeColorSpace==ColorSpace.Gamma?pixel.linear:pixel;red+=value.r;blue+=value.b;}Require(red>0&&blue/red<.25,"Stars of body A receive colored foreground attenuation from body B");
             root.GetComponent<GalacticDiskObject>().ReleaseRenderer();UnityEngine.Object.Destroy(root);UnityEngine.Object.Destroy(camera.gameObject);
             // Actual registry lifecycle and scene-rebinding paths.
-            GameDatabase.Instance.nodes.Clear();FlightGlobals.Bodies.Clear();float scale=(float)(PhysicalGalaxyModel.KpcMetres/6000);var bodyA=Body("A",Vector3.zero);var bodyB=Body("B",new Vector3(2,0,0)*scale);
-            GameDatabase.Instance.nodes.Add(Node(a));GameDatabase.Instance.nodes.Add(Node(b));var mergerNode=new ConfigNode(MergerConfig.NodeName);mergerNode.AddValue("name","physical registry");mergerNode.AddValue("rendererVersion",3);mergerNode.AddValue("mergerBody1","A");mergerNode.AddValue("mergerBody2","B");mergerNode.AddNode(m.physical.ToNode());GameDatabase.Instance.nodes.Add(mergerNode);
+            GameDatabase.Instance.nodes.Clear();FlightGlobals.Bodies.Clear();float scale=(float)(PhysicalGalaxyModel.KpcMetres/6000);Planetarium.Rotation=Quaternion.Euler(23,-47,16);var bodyA=Body("A",Vector3.zero);var bodyB=Body("B",Planetarium.Rotation*(new Vector3(2,0,0)*scale));
+            a.rotationX=27;a.rotationY=31;b.rotationY=-43;b.rotationZ=13;GameDatabase.Instance.nodes.Add(Node(a));GameDatabase.Instance.nodes.Add(Node(b));var mergerNode=new ConfigNode(MergerConfig.NodeName);mergerNode.AddValue("name","physical registry");mergerNode.AddValue("rendererVersion",3);mergerNode.AddValue("mergerBody1","A");mergerNode.AddValue("mergerBody2","B");mergerNode.AddNode(m.physical.ToNode());GameDatabase.Instance.nodes.Add(mergerNode);
             var manager=new GameObject("Physical merger manager").AddComponent<GalacticDiskGenerator>();manager.LoadDefinitions();Require(MergerRegistry.Count==1&&MergerRegistry.PhysicalRenderers.Length==1,"V3 registry constructs one shared merger");
             var group=MergerRegistry.PhysicalRenderers[0];var first=DiskSceneCache.GetDisks("A")[0];var second=DiskSceneCache.GetDisks("B")[0];Require(first.physical.IndependentSuppressed&&second.physical.IndependentSuppressed,"Standalone source draw paths are suppressed");
             camera=new GameObject("Shared group camera").AddComponent<Camera>();camera.cullingMask=1<<10;camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=Color.black;camera.fieldOfView=45;camera.nearClipPlane=1;camera.farClipPlane=1e25f;camera.transform.position=new Vector3(1,3,-8)*scale;camera.transform.LookAt(new Vector3(1,0,0)*scale);
             PhysicalRendererChecks.Capture(camera,384,256);Require(camera.GetCommandBuffers(DiskRenderOrder.DrawEvent).Length==1,"One shared camera composite replaces both independent volumes");
-            int fieldId=group.Combined.physical.Field.emission.GetInstanceID();GameEvents.onGameSceneLoadRequested.Fire(GameScenes.SPACECENTER);HighLogic.LoadedScene=GameScenes.SPACECENTER;Invoke(group,"LateUpdate");Require(!group.Combined.physical.enabled,"Scene transition hides shared draw resources without destroying the controller");
+            int fieldId=group.Combined.physical.Field.emission.GetInstanceID();
+            for(int frameIndex=0;frameIndex<128;frameIndex++)
+            {
+                var frame=frameIndex==127?Quaternion.identity:Quaternion.Euler(-17+frameIndex*3,82-frameIndex*7,41+frameIndex*11);Planetarium.Rotation=frame;bodyB.scaledBody.transform.position=frame*(new Vector3(2,0,0)*scale);
+                Invoke(group,"LateUpdate");group.Combined.SyncRotationForRendering();
+                Require(group.Combined.physical.enabled&&first.physical.IndependentSuppressed&&second.physical.IndependentSuppressed,"Common world-frame rotation preserves the static shared merger");
+                Require(group.Combined.physical.Field.emission.GetInstanceID()==fieldId,"World-frame change does not rebuild the shared physical field");
+                Require(Quaternion.Angle(group.Combined.transform.rotation,frame)<.05f,"Combined merger follows the current reference frame exactly once");
+            }
+            GameEvents.onGameSceneLoadRequested.Fire(GameScenes.SPACECENTER);HighLogic.LoadedScene=GameScenes.SPACECENTER;Invoke(group,"LateUpdate");Require(!group.Combined.physical.enabled,"Scene transition hides shared draw resources without destroying the controller");
             GameEvents.onLevelWasLoaded.Fire(GameScenes.SPACECENTER);GameEvents.onLevelWasLoadedGUIReady.Fire(GameScenes.SPACECENTER);Invoke(group,"LateUpdate");Require(group.Combined.physical.enabled&&group.Combined.physical.Field.emission.GetInstanceID()==fieldId,"Shared field survives scene rebind without rebuilding");
             GalacticDiskGenerator.RegenerateDisk(first.gameObject,a);first.LateUpdate();group.BindSources(first,second);Require(group.Combined!=null&&group.Combined.physical.IsReady&&first.physical.IndependentSuppressed&&second.physical.IndependentSuppressed,"Explicit source Apply rebuilds the shared model and restores ownership");
             PhysicalRendererChecks.Capture(camera,192,192);Require(camera.GetCommandBuffers(DiskRenderOrder.DrawEvent).Length==1,"Source Apply leaves one shared composite without stale buffers");
@@ -58,7 +67,7 @@ public static class PhysicalMergerChecks
         }
         catch(Exception e){Directory.CreateDirectory(Folder);File.WriteAllText(Folder+"/Failure.txt",e.ToString());Debug.LogException(e);EditorApplication.Exit(1);}
     }
-    private static ConfigNode Node(GalaxyConfig c){var n=new ConfigNode("GalacticDiskDefinition");n.AddValue("planet",c.planet);n.AddValue("renderMode","Volumetric");n.AddValue("rendererVersion",3);n.AddValue("rotationPeriod",0);n.AddValue("inheritBodyRotation",false);n.AddValue("starCount",0);n.AddNode(c.physical.ToNode());return n;}
+    private static ConfigNode Node(GalaxyConfig c){var n=new ConfigNode("GalacticDiskDefinition");n.AddValue("planet",c.planet);n.AddValue("renderMode","Volumetric");n.AddValue("rendererVersion",3);n.AddValue("rotationPeriod",0);n.AddValue("inheritBodyRotation",false);n.AddValue("starCount",0);n.AddValue("rotationX",c.rotationX);n.AddValue("rotationY",c.rotationY);n.AddValue("rotationZ",c.rotationZ);n.AddNode(c.physical.ToNode());return n;}
     private static void Preview()
     {
         try
