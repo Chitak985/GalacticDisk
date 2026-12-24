@@ -1,0 +1,132 @@
+@Kopernicus:FOR[RealGalacticSystems]
+{
+  Body
+  {
+    name = LargeMagellanicCloud
+    cacheFile = RealGalacticSystems/Cache/LargeMagellanicCloud.bin
+    Template
+    {
+    	name = Jool
+    	removeAtmosphere = true
+    }
+    Properties
+    {
+    	displayName = Large Magellanic Cloud
+    	description = The Large Magellanic Cloud is a nearby barred satellite galaxy of the Milky Way. Its disk effect uses a measured representative tilt and a prominent stellar bar. Outer extent, bar offset, dust and star-forming knots are approximate; the actual disk is warped and disturbed.
+    	radius = 1
+    	mass = 3E41
+    	sphereOfInfluence = 3.0856775814913674E18
+    }
+    ScaledVersion
+		{
+			invisible = true
+		}
+    Orbit
+    {
+        referenceBody = Sun
+        semiMajorAxis = 1.5301875126615692E21
+        eccentricity = 0
+        inclination = 90
+        longitudeOfAscendingNode = 280.46521699920083
+        argumentOfPeriapsis = 327.11159972216234
+        meanAnomalyAtEpoch = 0
+        epoch = 0
+        period = 3E300
+        mode = OFF
+    }
+  }
+}
+
+// Bespoke nearby-object visual; sources and estimates: docs/MagellanicCloudsAndMGC1.md.
+GalacticDiskDefinition
+{
+    planet = LargeMagellanicCloud
+    renderMode = Volumetric
+    // V2: dominant stellar bar and patchy diffuse light with a weak disturbed spur. The centered renderer cannot reproduce the offset bar or tidal asymmetry.
+    rendererVersion = 2
+    inheritBodyRotation = false
+    diffuseDiskIntensity = 2
+    bulgeIntensity = 0.6
+    armIntensity = 0.35
+    armVariation = 0.35
+    armBranchStrength = 0.18
+    dustFilamentStrength = 0.75
+    dustDetailFrequency = 125
+    stellarGrainStrength = 0.8
+    stellarGrainFrequency = 550
+    dustScattering = 0.025
+    renderScale = 100000000
+    starCount = 80000
+    seed = 180407765
+    diskThickness = 8
+    diskScaleLengthFraction = 0.25
+    armCount = 1
+    interarmFraction = 0.82
+    armConcentration = 0.15
+    armWidth = 1.1
+    logarithmicArms = true
+    armPitchAngle = 30
+    armStartRadius = 0.25
+    secondaryArmStrength = 1
+    armIrregularity = 0.2
+    bulgeFraction = 0.28
+    bulgeScaleX = 12
+    bulgeScaleY = 5
+    bulgeScaleZ = 12
+    enableBar = true
+    barFraction = 1
+    barLength = 85
+    barWidth = 16
+    barHeight = 8
+    barAngle = 37.09207369059651
+    colorBulge = 0.96, 0.9, 0.8, 0.75
+    colorArms = 0.65, 0.8, 1, 0.7
+    colorInterarm = 0.78, 0.85, 0.96, 0.65
+    armHighlightColor = 1, 0.38, 0.52, 0.6
+    armHighlightChance = 0.02
+    minStarSize = 0.035
+    maxStarSize = 0.11
+    enableVolume = true
+    volumeIntensity = 11
+    volumeExposure = 0.95
+    starBrightness = 0.35
+    volumeSteps = 256
+    cloudResolution = 256
+    starDustSamples = 24
+    enableDustClouds = true
+    dustCloudCount = 600
+    minDustCloudSize = 0.4
+    maxDustCloudSize = 2
+    dustCloudThickness = 0.4
+    dustCloudClumpiness = 0.85
+    dustArmBias = 0.25
+    dustOpacity = 16
+    dustLaneStrength = 0.3
+    dustLaneWidth = 0.65
+    dustColor = 0.16, 0.1, 0.07, 0.5
+    noiseFrequency = 16
+    enableStarFormation = true
+    starFormingRegionCount = 180
+    minStarFormingRegionSize = 0.4
+    maxStarFormingRegionSize = 3.5
+    starFormationInnerRadius = 0.05
+    starFormationOuterRadius = 0.85
+    starFormationArmBias = 0.1
+    starFormingRegionClumpiness = 0.8
+    starFormingRegionColor = 1, 0.12, 0.28, 0.55
+    starFormingRegionIntensity = 0.85
+    youngStarColor = 0.35, 0.6, 1, 0.6
+    youngStarGlowIntensity = 0.9
+    youngStarFraction = 0.08
+    galaxyRadius = 100
+    objectScale = 257139798457613.94
+    rotationX = -19.27976529959149
+    rotationY = -151.40435379803142
+    rotationZ = 143.98220233195352
+    alignRotationToOrbit = false
+    rotationPeriod = 0
+    spinAroundDiskAxis = true
+    insideOpacityMultiplier = 0.2
+    atmosphereOpacityMultiplier = 0.01
+    atmosphereNightOpacityMultiplier = 0.65
+}

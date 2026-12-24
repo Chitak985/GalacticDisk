@@ -31,6 +31,7 @@ namespace GalacticDisk
         private Quaternion frameRotation;
         private Bounds bounds;
         private float separation;
+        private readonly Vector4[] supportMin1=new Vector4[3],supportMax1=new Vector4[3],supportMin2=new Vector4[3],supportMax2=new Vector4[3];
         private bool attached1,attached2,attachmentLayoutValid;
         private int fieldBuilds;
         private float nextAttachmentCheck;
@@ -194,6 +195,8 @@ namespace GalacticDisk
             bounds.Encapsulate(MergerGeometry.WarpedBounds(source2.MergerDrawExtents,warp2,second.config.galaxyRadius,Config.distortionStart,toGroup2));
             if(Config.curves.Count>0 && field!=null)bounds.Encapsulate(field.bounds);
             bounds.Expand(Config.maxStarSize*2);
+            MergerSampling.Bounds(source1.MergerSettings,source1.MergerExtents,warp1,Config.distortionStart,supportMin1,supportMax1);
+            MergerSampling.Bounds(source2.MergerSettings,source2.MergerExtents,warp2,Config.distortionStart,supportMin2,supportMax2);
             return true;
         }
         private static Vector4 WarpVector(GalacticDiskObject owner,Vector3 direction,float distortion,float warp)
@@ -205,14 +208,7 @@ namespace GalacticDisk
         private Vector4[] PackSource(VolumetricDiskRenderer source)
         {
             var s=source.MergerSettings;Vector3 extents=source.MergerExtents;
-            float support=0;
-            if(attached1||attached2)
-            {
-                support=Mathf.Max(s.diskThickness*0.22f,s.galaxyRadius*0.00015f)*4.5f;
-                if(s.enableDustClouds&&s.dustCloudCount>0)support=Mathf.Max(support,s.maxDustCloudSize*s.dustCloudThickness*1.6f+s.diskThickness*0.4f);
-                if(s.enableStarFormation&&s.starFormingRegionCount>0)support=Mathf.Max(support,s.maxStarFormingRegionSize*2.2f+s.diskThickness*0.4f,extents.y/32f*4.5f);
-                support=Mathf.Min(support,extents.y);
-            }
+            float support=MergerSampling.DiskHeight(s,extents);
             return new[]{new Vector4(s.galaxyRadius,s.diskThickness,s.bulgeFraction,s.diskScaleLengthFraction),
                 new Vector4(s.armCount,s.interarmFraction,s.enableBar?s.barFraction:0,s.armHighlightChance),
                 new Vector4(s.bulgeScaleX,s.bulgeScaleY,s.bulgeScaleZ,s.volumeIntensity),
@@ -272,9 +268,11 @@ namespace GalacticDisk
             p.SetVector("_DensityScale",new Vector4(separation/first.config.objectScale/first.config.galaxyRadius,separation/second.config.objectScale/second.config.galaxyRadius,0,0));
             p.SetVector("_SourceOpacity",new Vector4(opacity1,opacity2,bridgeOpacity,0));
             p.SetTexture("_Cloud1",source1.MergerCloud);p.SetTexture("_Cloud2",source2.MergerCloud);
-            float coverage=camera.orthographic ? extents.magnitude*separation*Mathf.Abs(camera.projectionMatrix.m11)*0.5f :
-                extents.magnitude*Mathf.Abs(camera.projectionMatrix.m11)*0.5f/Mathf.Max(0.00001f,cameraLocal.magnitude);
-            p.SetInt("_Steps",Mathf.RoundToInt(Mathf.Lerp(Config.volumeSteps,Mathf.Min(96,Config.volumeSteps),GalaxyStructureV2.Smooth(0.1f,0.65f,coverage))));
+            p.SetVectorArray("_SupportMin1",supportMin1);p.SetVectorArray("_SupportMax1",supportMax1);
+            p.SetVectorArray("_SupportMin2",supportMin2);p.SetVectorArray("_SupportMax2",supportMax2);
+            p.SetVector("_SourceSteps",new Vector4(source1.MergerSettings.volumeSteps,source2.MergerSettings.volumeSteps,0,0));
+            p.SetFloat("_BridgeActive",Config.curves.Count>0?1:0);
+            p.SetInt("_Steps",Config.volumeSteps);
             draw.commands.DrawMesh(cube,Matrix4x4.identity,volumeMaterial,0,0,p);int count=1;
             p.SetInt("_StarSource",1);p.SetVector("_StarSettings",new Vector4(first.config.objectScale/separation,source1.MergerSettings.starBrightness,source1.MergerSettings.volumeExposure,opacity1));
             count+=source1.AppendMergerStars(draw.commands,starMaterial,p);

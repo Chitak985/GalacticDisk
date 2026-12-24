@@ -29,7 +29,7 @@ namespace GalacticDisk
             if(cache&&(state.cachedRadiance==null||state.width!=width||state.height!=height||state.cachedRadiance.width!=w||state.cachedRadiance.height!=h||(split!=(state.cachedStars!=null))))
             {ReleaseCachedTargets(state);state.cachedRadiance=Target(w,h,24,"GalacticDisk cached menu radiance");state.cachedTransmission=Target(w,h,0,"GalacticDisk cached menu transmission");if(split)state.cachedStars=Target(width,height,24,"GalacticDisk cached menu stars");state.width=width;state.height=height;}
             if(!cache&&state.cachedRadiance!=null)ReleaseCachedTargets(state);
-            bool draw=!cache||!state.valid||!SameMatrix(view,state.view)||!SameMatrix(projection,state.projection);
+            bool draw=!cache||!state.valid||!ReusableMenuView(camera,state,view,projection);
             var commands=state.commands;
             // Copy the actual opaque Z buffer, including materials without a
             // ShadowCaster pass. Unity's generated camera-depth texture can omit

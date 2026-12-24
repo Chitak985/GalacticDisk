@@ -1,0 +1,59 @@
+GalacticDiskMergerDefinition
+{
+    name = MagellanicClouds
+    mergerBody1 = LargeMagellanicCloud
+    mergerBody2 = SmallMagellanicCloud
+    rendererVersion = 2
+    enableBridge = true
+    bridgeWidth = 0.04
+    bridgeThickness = 0.013
+    bridgeDensity = 0.12
+    color = 0.8, 0.83, 0.91, 0.36
+    volumeIntensity = 11
+    volumeExposure = 1
+    clumpiness = 0.78
+    volumeSteps = 144
+    bridgeResolution = 128
+    dustOpacity = 2.5
+    dustColor = 0.18, 0.082, 0.043, 0.55
+    dustScattering = 0.024
+    starFormationStrength = 0.35
+    starFormingRegionColor = 1, 0.45, 0.42, 0.48
+    youngStarColor = 0.6, 0.76, 1, 0.6
+    starCount = 1050
+    minStarSize = 0.0002
+    maxStarSize = 0.00058
+    starBrightness = 0.72
+    starDustSamples = 5
+    seed = 1317204474
+    distortion1 = 0.08
+    distortion2 = 0.12
+    distortionStart = 0.52
+    warp1 = 0.006
+    warp2 = -0.014
+    insideOpacityMultiplier = 0.2
+    atmosphereOpacityMultiplier = 0.01
+    atmosphereNightOpacityMultiplier = 0.65
+    enableDistantDots = true
+    distantDotStartPixels = 12
+    distantDotEndPixels = 4
+    distantDotSize = 2.8
+    distantDotBrightness = 0.84
+
+    Bridge
+    {
+        point0 = 0.17, 0, 0.012
+        point1 = 0.39, 0.016, -0.05
+        point2 = 0.63, -0.014, 0.026
+        point3 = 0.89, 0.008, 0.009
+        width = 0.063
+        endWidth = 0.045
+        thickness = 0.02
+        density = 0.18
+        irregularity = 0.24
+        envelopeWidth = 2.2
+        envelopeDensity = 0.22
+    }
+}
+
+

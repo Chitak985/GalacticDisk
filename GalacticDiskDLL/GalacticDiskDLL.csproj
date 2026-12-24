@@ -101,6 +101,7 @@
     <Compile Include="StarDistribution.cs" />
     <Compile Include="MergerConfig.cs" />
     <Compile Include="MergerGeometry.cs" />
+    <Compile Include="MergerSampling.cs" />
     <Compile Include="MergerDiskRenderer.cs" />
     <Compile Include="MergerRegistry.cs" />
     <Compile Include="PhysicalGalaxyConfig.cs" />
@@ -127,6 +128,7 @@
     <Compile Include="PhysicalGalaxyField.cs" />
     <Compile Include="PhysicalDiskRenderer.cs" />
     <Compile Include="PhysicalRenderTargets.cs" />
+    <Compile Include="PhysicalMenuCaching.cs" />
     <Compile Include="PhysicalViewAcceleration.cs" />
     <Compile Include="StartupBakePolicy.cs" />
     <Compile Include="PhysicalStartupLoading.cs" />

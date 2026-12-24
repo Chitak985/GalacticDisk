@@ -1,0 +1,123 @@
+@Kopernicus:FOR[RealGalacticSystems]
+{
+  Body
+  {
+    name = SmallMagellanicCloud
+    cacheFile = RealGalacticSystems/Cache/SmallMagellanicCloud.bin
+    Template
+    {
+    	name = Jool
+    	removeAtmosphere = true
+    }
+    Properties
+    {
+    	displayName = Small Magellanic Cloud
+    	description = The Small Magellanic Cloud is a disturbed, star-forming satellite galaxy of the Milky Way. Its disk effect is a thick elongated stellar cloud with a bar-like center, rather than an orderly spiral. Depth, detailed shape, dust, colors and luminous knots are approximate.
+    	radius = 1
+    	mass = 2E40
+    	sphereOfInfluence = 3.0856775814913674E18
+    }
+    ScaledVersion
+		{
+			invisible = true
+		}
+    Orbit
+    {
+        referenceBody = Sun
+        semiMajorAxis = 1.9266970818832098E21
+        eccentricity = 0
+        inclination = 90
+        longitudeOfAscendingNode = 302.80838469425873
+        argumentOfPeriapsis = 315.6723145139437
+        meanAnomalyAtEpoch = 0
+        epoch = 0
+        period = 3E300
+        mode = OFF
+    }
+  }
+}
+
+// Bespoke nearby-object visual; sources and estimates: docs/MagellanicCloudsAndMGC1.md.
+GalacticDiskDefinition
+{
+    planet = SmallMagellanicCloud
+    renderMode = Volumetric
+    // V2: deep elongated stellar cloud with sparse irregular dust and luminous knots, without spiral arms. Population depths and knot locations are estimates.
+    rendererVersion = 2
+    inheritBodyRotation = false
+    diffuseDiskIntensity = 0
+    bulgeIntensity = 1
+    armIntensity = 0
+    armVariation = 0
+    armBranchStrength = 0
+    dustFilamentStrength = 0.6
+    dustDetailFrequency = 120
+    stellarGrainStrength = 0.65
+    stellarGrainFrequency = 500
+    dustScattering = 0.015
+    renderScale = 100000000
+    starCount = 50000
+    seed = 150402104
+    diskThickness = 28
+    diskScaleLengthFraction = 0.28
+    armCount = 0
+    interarmFraction = 1
+    bulgeFraction = 1
+    bulgeScaleX = 28.571428571428573
+    bulgeScaleY = 100
+    bulgeScaleZ = 18.571428571428573
+    enableBar = true
+    barFraction = 0.25
+    barLength = 135
+    barWidth = 35
+    barHeight = 38
+    barAngle = 0
+    colorBulge = 0.78, 0.84, 1, 0.5
+    colorArms = 0.55, 0.75, 1, 0.5
+    colorInterarm = 0.65, 0.8, 1, 0.45
+    armHighlightChance = 0
+    minStarSize = 0.035
+    maxStarSize = 0.1
+    enableVolume = true
+    volumeIntensity = 0.8
+    volumeExposure = 1
+    starBrightness = 0.3
+    volumeSteps = 256
+    cloudResolution = 256
+    starDustSamples = 24
+    enableDustClouds = true
+    dustCloudCount = 300
+    minDustCloudSize = 0.5
+    maxDustCloudSize = 2.5
+    dustCloudThickness = 0.8
+    dustCloudClumpiness = 0.8
+    dustArmBias = 0
+    dustOpacity = 6
+    dustLaneStrength = 0
+    dustColor = 0.14, 0.1, 0.08, 0.35
+    noiseFrequency = 14
+    enableStarFormation = true
+    starFormingRegionCount = 160
+    minStarFormingRegionSize = 0.5
+    maxStarFormingRegionSize = 3.2
+    starFormationInnerRadius = 0.05
+    starFormationOuterRadius = 0.65
+    starFormationArmBias = 0
+    starFormingRegionClumpiness = 0.85
+    starFormingRegionColor = 1, 0.18, 0.35, 0.45
+    starFormingRegionIntensity = 0.55
+    youngStarColor = 0.35, 0.62, 1, 0.5
+    youngStarGlowIntensity = 0.6
+    youngStarFraction = 0
+    galaxyRadius = 100
+    objectScale = 154283879074568.38
+    rotationX = 30.60418790913734
+    rotationY = 21.897344426333632
+    rotationZ = -144.27682898119923
+    alignRotationToOrbit = false
+    rotationPeriod = 0
+    spinAroundDiskAxis = true
+    insideOpacityMultiplier = 0.2
+    atmosphereOpacityMultiplier = 0.01
+    atmosphereNightOpacityMultiplier = 0.65
+}

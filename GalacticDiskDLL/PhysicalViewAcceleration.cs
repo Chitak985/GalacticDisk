@@ -45,11 +45,14 @@ namespace GalacticDisk
         }
         private float EffectiveVolumeScale(Camera camera,Vector3 offset,Quaternion rotation)
         {
-            if(!options.adaptiveVolumeResolution||HighLogic.LoadedScene==GameScenes.MAINMENU)return options.volumeRenderScale;
+            if(!options.adaptiveVolumeResolution)return options.volumeRenderScale;
             AccelerationBindings();var view=DiskCamera.Rotation(camera)*Matrix4x4.TRS(offset,rotation,Vector3.one);Vector3 c=view.MultiplyPoint3x4(integrationBounds.center),e=integrationBounds.extents;double radius=Math.Max(e.x,Math.Max(e.y,e.z));var p=camera.projectionMatrix;
             double factor=Math.Max(Math.Abs(p.m00)*camera.pixelWidth,Math.Abs(p.m11)*camera.pixelHeight)/Math.Max(1,Math.Min(camera.pixelWidth,camera.pixelHeight));
             double coverage=camera.orthographic?radius*factor*WorldScale:-c.z<=radius?4:radius*factor/(-c.z-radius);
-            float amount=GalaxyStructureV2.Smooth(1.25f,2.5f,(float)Math.Min(4,coverage));return Mathf.Lerp(options.volumeRenderScale,Mathf.Min(options.volumeRenderScale,options.minimumVolumeRenderScale),amount);
+            float amount=GalaxyStructureV2.Smooth(1.25f,2.5f,(float)Math.Min(4,coverage));
+            float scale=Mathf.Lerp(options.volumeRenderScale,Mathf.Min(options.volumeRenderScale,options.minimumVolumeRenderScale),amount);
+            // Stable menu target sizes avoid reallocations for imperceptible bob.
+            return HighLogic.LoadedScene==GameScenes.MAINMENU?Mathf.Min(options.volumeRenderScale,Mathf.Ceil(scale*16)/16):scale;
         }
         private bool UseIncomingCache(Vector3 eye)
         {
@@ -96,7 +99,7 @@ namespace GalacticDisk
         private void PrepareAcceleration(Camera camera,CameraState state,MaterialPropertyBlock properties,float detail,Vector3 offset,Quaternion rotation,bool menuCache)
         {
             properties.SetFloat("_PhysicalUseIncomingCache",0);properties.SetFloat("_PhysicalUseStarCache",0);
-            if(menuCache||accelerationUnavailable||!SystemInfo.supportsComputeShaders)return;
+            if(accelerationUnavailable||!SystemInfo.supportsComputeShaders)return;
             Vector3 eye=Quaternion.Inverse(rotation)*-offset,forward=Quaternion.Inverse(rotation)*DiskCamera.Forward(camera);var view=DiskCamera.Rotation(camera)*Matrix4x4.TRS(offset,rotation,Vector3.one);var projection=camera.projectionMatrix;var commands=state.commands;
             bool incoming=UseIncomingCache(eye),stars=options.cacheStellarExtinction&&stellarEntry!=null&&detail>0&&stellarEntry.field.samples.Length<=2000000;
             if(!incoming&&!stars){ReleaseAcceleration(state);return;}

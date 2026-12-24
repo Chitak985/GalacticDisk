@@ -14,6 +14,7 @@ Shader "GalacticDisk/MergerStars"
             #include "UnityCG.cginc"
             #define GALACTIC_MERGER_STARS
             #include "GalaxyMergerDensity.cginc"
+            #include "GalaxyMergerSampling.cginc"
             float4x4 _GalaxyToView;
             float3 _GalaxyCameraPosition,_Extents,_BoundsCenter;
             float4 _StarSettings;
@@ -47,13 +48,24 @@ Shader "GalacticDisk/MergerStars"
                     float3 ray=delta/max(distance,0.00001),safe=lerp(-1.0,1.0,step(0.0,ray))*max(abs(ray),0.000001);
                     float3 exits=max((_BoundsCenter-_Extents-p)/safe,(_BoundsCenter+_Extents-p)/safe);
                     distance=min(distance,max(0.0,min(exits.x,min(exits.y,exits.z))));
-                    float stepSize=distance/_DustSamples;float3 column=0;
-                    [loop]for(int index=0;index<12;index++)
+                    float3 intervals[7];mergerIntervals(p,ray,0,distance,float3(_DustSamples,_DustSamples,_DustSamples),intervals);
+                    float t=0;float3 opticalDepth=0;
+                    [loop]for(int part=0;part<15;part++)
                     {
-                        if(index>=_DustSamples)break;
-                        float3 e,a;combinedDensity(p+ray*((index+0.5)*stepSize),stepSize*0.5,float2(1,1),e,a);column+=a;
+                        if(t>=distance)break;
+                        float end,spacing;bool occupied=mergerNext(t,distance,intervals,end,spacing);
+                        if(occupied && end>t)
+                        {
+                            int count=clamp((int)ceil((end-t)/spacing),1,12);float ds=(end-t)/count;
+                            [loop]for(int index=0;index<12;index++)
+                            {
+                                if(index>=count)break;
+                                float3 e,a;combinedDensity(p+ray*(t+(index+0.5)*ds),ds*0.5,float2(1,1),e,a);opticalDepth+=a*ds;
+                            }
+                        }
+                        t=end;
                     }
-                    o.color.rgb*=exp(-column*stepSize);
+                    o.color.rgb*=exp(-opticalDepth);
                 }
                 return o;
             }

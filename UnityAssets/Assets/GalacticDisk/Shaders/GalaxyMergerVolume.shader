@@ -14,6 +14,7 @@ Shader "GalacticDisk/MergerVolume"
             #pragma fragment frag
             #include "UnityCG.cginc"
             #include "GalaxyMergerDensity.cginc"
+            #include "GalaxyMergerSampling.cginc"
             float4x4 _GalaxyToView;
             float3 _GalaxyCameraPosition,_GalaxyViewDirection,_Extents,_BoundsCenter;
             float _GalaxyWorldScale,_OpacityMultiplier,_UseSceneDepth;
@@ -54,23 +55,31 @@ Shader "GalacticDisk/MergerVolume"
                     farT=min(farT,eye/_GalaxyWorldScale/max(0.0001,-view.z));
                 }
                 if(farT<=nearT)return 0;
-                int budget=clamp(_Steps,32,192),steps=clamp((int)ceil(budget*(farT-nearT)/0.5),32,budget);
-                float ds=(farT-nearT)/steps;
-                float jitter=frac(sin(dot(floor(i.vertex.xy),float2(12.9898,78.233)))*43758.5453);
-                float3 p=origin+direction*(nearT+ds*(0.25+jitter*0.5));
+                float3 intervals[7];
+                mergerIntervals(origin,direction,nearT,farT,float3(_SourceSteps,clamp(_Steps,32,192)),intervals);
                 float2 grain;
                 grain.x=sourceGrainFactor(mul(_GroupToSource1,float4(origin,1)).xyz,normalize(mul((float3x3)_GroupToSource1,direction)),_Source1);
                 grain.y=sourceGrainFactor(mul(_GroupToSource2,float4(origin,1)).xyz,normalize(mul((float3x3)_GroupToSource2,direction)),_Source2);
-                float3 light=0,transmission=1;
-                [loop]for(int stepIndex=0;stepIndex<192;stepIndex++)
+                float3 light=0,transmission=1;float t=nearT;
+                [loop]for(int part=0;part<15;part++)
                 {
-                    if(stepIndex>=steps || max(transmission.r,max(transmission.g,transmission.b))<0.008)break;
-                    float3 e,a;
-                    float fp=unity_OrthoParams.w>0.5?footprint:footprint*length(p-_GalaxyCameraPosition);
-                    combinedDensity(p,max(ds*0.5,fp),grain,e,a);
-                    float3 segment=exp(-a*ds),integral=(1.0-segment)/max(a,0.00001);
-                    integral=lerp(ds,integral,step(0.0001,a));
-                    light+=transmission*e*integral;transmission*=segment;p+=direction*ds;
+                    if(t>=farT || max(transmission.r,max(transmission.g,transmission.b))<0.008)break;
+                    float end,spacing;bool occupied=mergerNext(t,farT,intervals,end,spacing);
+                    if(occupied && end>t)
+                    {
+                        int count=clamp((int)ceil((end-t)/spacing),1,256);float ds=(end-t)/count;
+                        [loop]for(int sampleIndex=0;sampleIndex<256;sampleIndex++)
+                        {
+                            if(sampleIndex>=count || max(transmission.r,max(transmission.g,transmission.b))<0.008)break;
+                            float3 p=origin+direction*(t+(sampleIndex+0.5)*ds);float3 e,a;
+                            float fp=unity_OrthoParams.w>0.5?footprint:footprint*length(p-_GalaxyCameraPosition);
+                            combinedDensity(p,max(ds*0.5,fp),grain,e,a);
+                            float3 segment=exp(-a*ds),integral=(1.0-segment)/max(a,0.00001);
+                            integral=lerp(ds,integral,step(0.0001,a));
+                            light+=transmission*e*integral;transmission*=segment;
+                        }
+                    }
+                    t=end;
                 }
                 light=saturate((light*(2.51*light+0.03))/(light*(2.43*light+0.59)+0.14));
                 return float4(light*_OpacityMultiplier,saturate((1.0-dot(transmission,float3(0.333333,0.333333,0.333333)))*_OpacityMultiplier));
