@@ -31,6 +31,8 @@ namespace GalacticDisk
         private GalacticDiskLoadingGate loadingGate;
         public void Start()
         {
+            try{ConfigFiles.EnsureDirectory();}catch(Exception e){Debug.LogWarning("[GalacticDisk] Could not create SavedConfigs: "+e.Message);}
+
             if(Active!=null&&Active!=this){Destroy(gameObject);return;}
             Active=this;DontDestroyOnLoad(gameObject);routine=StartCoroutine(Bootstrap());
         }
@@ -52,7 +54,7 @@ namespace GalacticDisk
             {
                 AttachGate();yield return null;
             }
-            AttachGate();DiskCachePolicy.Configure(GameDatabase.Instance.GetConfigNodes(DiskCachePolicy.NodeName));
+            AttachGate();DiskCachePolicy.Configure(ConfigFiles.ActiveNodes(DiskCachePolicy.NodeName));
             if(!DiskCachePolicy.Settings.preloadV3AtStartup){Finished=true;yield break;}
             List<Plan> plans=null;try{plans=Plans();}catch(Exception e){Debug.LogWarning("[GalacticDisk] Startup V3 planning failed: "+e.Message);}
             if(plans==null||plans.Count==0){Finished=true;yield break;}
@@ -69,7 +71,7 @@ namespace GalacticDisk
         private List<Plan> Plans()
         {
             var result=new List<Plan>();var keys=new HashSet<string>(StringComparer.Ordinal);var bases=new Dictionary<string,PhysicalGalaxyField.SamplingBasis>(StringComparer.Ordinal);var selected=MainMenuGalaxy.ChooseAtStartup();
-            var definitions=new List<ConfigNode>(GameDatabase.Instance.GetConfigNodes("GalacticDiskDefinition"));definitions.AddRange(GameDatabase.Instance.GetConfigNodes(RingConfig.NodeName));
+            var definitions=new List<ConfigNode>(ConfigFiles.ActiveNodes("GalacticDiskDefinition"));definitions.AddRange(ConfigFiles.ActiveNodes(RingConfig.NodeName));
             definitions.Sort((a,b)=>a==b?0:a==selected?-1:b==selected?1:0);
             int workers=Math.Max(1,Math.Min(DiskCachePolicy.Settings.startupWorkers,Environment.ProcessorCount-1));
             foreach(var node in definitions)

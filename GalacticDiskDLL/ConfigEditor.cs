@@ -127,7 +127,7 @@ namespace GalacticDisk
                 string prefix = "Line " + tokens[i].Key + ": ";
                 if (closed)
                 {
-                    result.errors.Add(prefix + "only one definition is allowed in this editor.");
+                    result.errors.Add(prefix + "only one definition is allowed per file.");
                     break;
                 }
                 if (token == "}")
@@ -193,7 +193,7 @@ namespace GalacticDisk
 
                 if (!schema.TryGetValue(entry.Key, out Type type))
                 {
-                    result.warnings.Add(prefix + "unknown key '" + entry.Key + "' is ignored and will be removed by Save to config.");
+                    result.warnings.Add(prefix + "unknown key '" + entry.Key + "' is ignored and will be removed by Save.");
                     continue;
                 }
 
@@ -233,7 +233,7 @@ namespace GalacticDisk
                 
                 foreach (string alias in legacyNames)
                     if (values.ContainsKey(alias))
-                        result.warnings.Add(alias + " is deprecated; Save to config writes the replacement fields.");
+                        result.warnings.Add(alias + " is deprecated; Save writes the replacement fields.");
                 
                 node = resultingNode;
             }

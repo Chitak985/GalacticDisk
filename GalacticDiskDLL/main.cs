@@ -1,4 +1,4 @@
-﻿using KSP.UI.Screens;
+using KSP.UI.Screens;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -61,14 +61,14 @@ namespace GalacticDisk
         {
             if(IsDefinitionLoading){if(loadingOwner!=this)throw new InvalidOperationException("Another disk batch is still loading.");CancelDefinitionLoading();}
             var loadTimer = System.Diagnostics.Stopwatch.StartNew();
-            DiskCachePolicy.Configure(GameDatabase.Instance.GetConfigNodes(DiskCachePolicy.NodeName));
+            DiskCachePolicy.Configure(ConfigFiles.ActiveNodes(DiskCachePolicy.NodeName));
             if(TryBeginBackgroundLoading())return;
             int initialBuilds = GalaxyCloudCache.BuildCount, initialHits = GalaxyCloudCache.HitCount, loaded = 0;
             int diskCloudHits=LegacyBakeCache.CloudHits,diskStarHits=LegacyBakeCache.StarHits,diskStructureHits=LegacyBakeCache.StructureHits,meshHits=LegacyStarMeshCache.Hits;
             int particleHits=ParticleBakeCache.Hits;
             // List of definition config nodes
-            List<ConfigNode> definitions = new List<ConfigNode>(GameDatabase.Instance.GetConfigNodes("GalacticDiskDefinition"));
-            definitions.AddRange(GameDatabase.Instance.GetConfigNodes(RingConfig.NodeName));
+            List<ConfigNode> definitions = new List<ConfigNode>(ConfigFiles.ActiveNodes("GalacticDiskDefinition"));
+            definitions.AddRange(ConfigFiles.ActiveNodes(RingConfig.NodeName));
 
             // Load each config node
             foreach (ConfigNode node in definitions)
@@ -135,6 +135,8 @@ namespace GalacticDisk
 
         public void OnDestroy()
         {
+            if(toolbar!=null)toolbar.SetVisible(false);
+
             CancelDefinitionLoading();
             // Log singleton destruction
             Debug.Log($"[GalacticDisk] OnDestroy() called on instance id {GetInstanceID()}, scene {HighLogic.LoadedScene}");

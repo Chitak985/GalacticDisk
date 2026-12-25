@@ -135,6 +135,8 @@
     <Compile Include="VolumeConfig.cs" />
     <Compile Include="RingConfig.cs" />
     <Compile Include="ConfigEditor.cs" />
+    <Compile Include="ConfigFiles.cs" />
+    <Compile Include="ConfigFilePicker.cs" />
     <Compile Include="GalaxyShaderAssets.cs" />
     <Compile Include="VolumetricDiskRenderer.cs" />
     <Compile Include="StableParticleRenderer.cs" />

@@ -43,61 +43,15 @@ public static class EditorChecks
             "Deprecated aliases preserve semantics with warnings");
         Check(ConfigEditor.Read("GalacticDiskDefinition {\nplanet = EditorA\n}").IsValid, "Opening brace on header line");
 
-        var toolbar = new GalacticDiskToolbar();
-        Invoke(toolbar, "EnsureConfigText");
-        Check(!string.IsNullOrEmpty(Get<string>(toolbar, "configText")), "Config is initialized without a show button");
-        Invoke(toolbar, "EditConfigText", valid);
-        Check(Get<string>(toolbar, "configText") == valid, "Text edits preserve raw text and comments");
-        Invoke(toolbar, "EditConfigText", Galaxy("galaxyRadius = 100.123456\ncolorArms = 0.12345678, 0.23456789, 0.3456789, 0.456789"));
-        Check(!Get<List<string>>(toolbar, "editorWarnings").Exists(message => message.Contains("mismatch")), "Precise numbers and colors synchronize without rounding mismatches");
-        Invoke(toolbar, "SaveToConfig");
-        Check(!Get<List<string>>(toolbar, "editorWarnings").Exists(message => message.Contains("mismatch")), "Saving preserves float precision");
-        Invoke(toolbar, "EditConfigText", valid);
-        var fields = (GalaxyConfig)Invoke(toolbar, "BuildConfigFromFields");
-        Check(fields.spinAroundDiskAxis && fields.starCount == 8 && fields.rotationX == 35f && fields.colorArms.a == 1f, "Text edits populate all corresponding fields");
-        Set(toolbar, "galaxyRadius", "175"); Invoke(toolbar, "RefreshEditorDiagnostics");
-        Check(Get<List<string>>(toolbar, "editorWarnings").Exists(message => message.Contains("galaxyRadius") && message.Contains("175") && message.Contains("100")),
-            "Mismatch lists the field name and both values");
-        Check(Get<string>(toolbar, "configText") == valid, "Field edits do not overwrite draft text");
-        Check((bool)Invoke(toolbar, "SaveToConfig"), "Save copies valid fields to text");
-        Check(ConfigEditor.Read(Get<string>(toolbar, "configText")).config.galaxyRadius == 175f &&
-            !Get<List<string>>(toolbar, "editorWarnings").Exists(message => message.Contains("mismatch")), "Save clears differences");
-        string saved = Get<string>(toolbar, "configText");
-        Set(toolbar, "galaxyRadius", "bad");
-        Check(!(bool)Invoke(toolbar, "SaveToConfig") && Get<string>(toolbar, "configText") == saved, "Invalid field does not overwrite text");
-        Check(Get<List<string>>(toolbar, "editorErrors").Exists(message => message.Contains("galaxyRadius")), "Invalid field error identifies key");
-        Set(toolbar, "galaxyRadius", "175");
-        Invoke(toolbar, "RefreshEditorDiagnostics");
-        Check(Get<List<string>>(toolbar, "editorErrors").Count == 0 && !Get<string>(toolbar, "operationMessage").StartsWith("Error:"), "Correcting a field clears stale errors");
-        string incomplete = valid.TrimEnd('}'); Invoke(toolbar, "EditConfigText", incomplete);
-        Check(Get<string>(toolbar, "galaxyRadius") == "175" && Get<string>(toolbar, "configText") == incomplete, "Invalid text retains last field values and editable draft");
-        Check(Get<List<string>>(toolbar, "editorErrors").Exists(message => message.Contains("brace")), "Syntax errors reach diagnostics");
-        Invoke(toolbar, "Apply");
-        Check(!GalacticDiskGenerator.disksByPlanet.ContainsKey(a.name) && Get<string>(toolbar, "configText") == incomplete, "Invalid draft cannot be applied or erased");
-        Check((bool)Invoke(toolbar, "SaveToConfig"), "Save repairs invalid draft using valid fields");
-        Invoke(toolbar, "EditConfigText", valid.Replace("EditorA", "EditorB"));
-        Check(((GalaxyConfig)Invoke(toolbar, "BuildConfigFromFields")).planet == b.name, "Text planet updates body selector");
-        Invoke(toolbar, "EditConfigText", valid.Replace("EditorA", "MissingBody"));
-        Check(Get<List<string>>(toolbar, "editorErrors").Exists(message => message.Contains("planet")) &&
-            ((GalaxyConfig)Invoke(toolbar, "BuildConfigFromFields")).planet == b.name, "Unknown body is diagnosed without changing selection");
-        string ring = "GalacticDiskRingDefinition\n{\nplanet = EditorA\ninnerRingRadius = 50\nringRadius = 100\nparticleCount = 8\ncolor = 0.2, 0.4, 0.8\nspinAroundDiskAxis = true\n}";
-        Invoke(toolbar, "EditConfigText", ring);
-        fields = (GalaxyConfig)Invoke(toolbar, "BuildConfigFromFields");
-        Check(fields.isRing && fields.innerRingRadius == 50f && fields.spinAroundDiskAxis && fields.colorInterarm.a == 1f, "Ring schema and new flag sync to fields");
-        Check((bool)Invoke(toolbar, "SaveToConfig") && Get<string>(toolbar, "configText").Contains("spinAroundDiskAxis = true"), "Ring exports new flag");
-        Invoke(toolbar, "EditConfigText", ring.Replace("innerRingRadius = 50", "innerRingRadius = 110"));
-        Check(Get<List<string>>(toolbar, "editorErrors").Exists(message => message.Contains("innerRingRadius")), "Invalid ring relationship diagnosed");
-        Invoke(toolbar, "EditConfigText", valid);
-        var generator = new GameObject("Editor generator").AddComponent<GalacticDiskGenerator>();
-        typeof(GalacticDiskGenerator).GetField("instance", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, generator);
-        Set(toolbar, "objectScale", "1"); Invoke(toolbar, "SaveToConfig"); saved = Get<string>(toolbar, "configText");
-        Invoke(toolbar, "Apply");
-        Check(GalacticDiskGenerator.GetConfig(a.name).spinAroundDiskAxis && Get<string>(toolbar, "configText") == saved, "Apply preserves config buffer and uses validated flag");
-        Invoke(toolbar, "LoadSelectedDisk"); Invoke(toolbar, "RefreshEditorDiagnostics");
-        Check(Get<string>(toolbar, "configText").Length > 0 && !Get<List<string>>(toolbar, "editorWarnings").Exists(message => message.Contains("mismatch")), "Load populates fields and persistent text together");
-        var disk = GalacticDiskGenerator.disksByPlanet[a.name]; disk.GetComponent<GalacticDiskObject>().ReleaseRenderer(); UnityEngine.Object.DestroyImmediate(disk);
-        GalacticDiskGenerator.disksByPlanet.Clear(); generator.OnDestroy(); UnityEngine.Object.DestroyImmediate(generator.gameObject);
-
+        var toolbar=new GalacticDiskToolbar();
+        var loaded=ConfigEditor.Read(valid);Invoke(toolbar,"PopulateFieldsFromConfig",loaded.config);
+        Set(toolbar,"galaxyRadius","175");Invoke(toolbar,"RefreshEditorDiagnostics");
+        Check(Get<List<string>>(toolbar,"editorErrors").Count==0,"Field validation works without a config text buffer");
+        Set(toolbar,"galaxyRadius","bad");Invoke(toolbar,"RefreshEditorDiagnostics");Check(Get<List<string>>(toolbar,"editorErrors").Exists(e=>e.Contains("galaxyRadius")),"Invalid field identifies its key");
+        Set(toolbar,"galaxyRadius","175");Set(toolbar,"objectScale","1");Set(toolbar,"renderScale","1");
+        var generator=new GameObject("Editor generator").AddComponent<GalacticDiskGenerator>();typeof(GalacticDiskGenerator).GetField("instance",BindingFlags.Static|BindingFlags.NonPublic).SetValue(null,generator);
+        Invoke(toolbar,"Apply");Check(GalacticDiskGenerator.GetConfig(a.name).galaxyRadius==175,"Apply uses validated GUI fields without a text editor");
+        var disk=GalacticDiskGenerator.disksByPlanet[a.name];disk.GetComponent<GalacticDiskObject>().ReleaseRenderer();UnityEngine.Object.DestroyImmediate(disk);GalacticDiskGenerator.disksByPlanet.Clear();generator.OnDestroy();UnityEngine.Object.DestroyImmediate(generator.gameObject);
         var spinRoot = new GameObject("Spin test"); spinRoot.transform.SetParent(a.scaledBody.transform, false);
         var owner = spinRoot.AddComponent<GalacticDiskObject>(); owner.orbitBody = a;
         foreach (bool ringShape in new[] { false, true })
@@ -126,7 +80,7 @@ public static class EditorChecks
         Directory.CreateDirectory("EditorVerification");
         File.WriteAllText("EditorVerification/Editor.txt", "PASS - Unity " + Application.unityVersion + "\n" + checks + " assertions.\n" +
             "Own-axis spin and world-Y heading; legacy defaults; galaxy/ring and both render modes;\n" +
-            "editable text/field sync, mismatches with values, strict errors and warnings, Save/Load/Apply preservation.\n" +
+            "field validation, parser errors/warnings and applying GUI values without a raw text editor.\n" +
             "KSP APIs are substitutes; production DLL built separately against installed KSP assemblies.\n");
     }
     private static object Invoke(object target, string name, params object[] args)

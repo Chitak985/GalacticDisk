@@ -35,7 +35,7 @@ namespace GalacticDisk
         {
             if(!DiskCachePolicy.Settings.backgroundLoading||!Application.isPlaying)return false;
             if(loadingOwner!=null){if(loadingOwner!=this)throw new InvalidOperationException("Another disk batch is still loading.");CancelDefinitionLoading();}
-            var nodes=new List<ConfigNode>(GameDatabase.Instance.GetConfigNodes("GalacticDiskDefinition"));nodes.AddRange(GameDatabase.Instance.GetConfigNodes(RingConfig.NodeName));
+            var nodes=new List<ConfigNode>(ConfigFiles.ActiveNodes("GalacticDiskDefinition"));nodes.AddRange(ConfigFiles.ActiveNodes(RingConfig.NodeName));
             // Yielding would let other systems advance Unity's global RNG between
             // classic particle definitions. Preserve that path as one synchronous batch.
             foreach(var node in nodes)

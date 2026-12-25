@@ -15,7 +15,7 @@ namespace GalacticDisk
         internal static void LoadDefinitions()
         {
             Clear();var used=new HashSet<string>(StringComparer.Ordinal);
-            foreach(ConfigNode node in GameDatabase.Instance.GetConfigNodes(MergerConfig.NodeName))
+            foreach(ConfigNode node in ConfigFiles.ActiveNodes(MergerConfig.NodeName))
             {
                 GameObject root=null;
                 try

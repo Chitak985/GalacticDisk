@@ -68,7 +68,7 @@ namespace GalacticDisk
         {
             var result = new List<ConfigNode>();
             if (GameDatabase.Instance == null) return result;
-            foreach (ConfigNode node in GameDatabase.Instance.GetConfigNodes("GalacticDiskDefinition"))
+            foreach (ConfigNode node in ConfigFiles.ActiveNodes("GalacticDiskDefinition"))
                 if (bool.TryParse(node.GetValue("randomMainMenuDisk"),out bool enabled) && enabled) result.Add(node);
             return result;
         }

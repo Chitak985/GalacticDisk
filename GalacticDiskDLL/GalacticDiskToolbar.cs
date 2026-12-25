@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
@@ -21,14 +21,10 @@ namespace GalacticDisk
         /// </summary>
         private int selectedBodyIndex = 0;
 
-        /// <summary>
-        /// The config for the current object stored as a <see cref="string"/>.
-        /// </summary>
-        private string configText = "";
-        
-        private bool configInitialized;
-        private string lastConfigText, lastFieldFingerprint;
-        private ConfigEditorResult textValidation, fieldValidation;
+        private string lastFieldFingerprint;
+        private ConfigEditorResult fieldValidation;
+        private readonly ConfigFilePicker filePicker=new ConfigFilePicker();
+        private readonly List<string> loadWarnings=new List<string>();
         private readonly List<string> editorErrors = new List<string>();
         private readonly List<string> editorWarnings = new List<string>();
         private Vector2 diagnosticsScroll;
@@ -39,7 +35,6 @@ namespace GalacticDisk
         private GalaxySettings volumeFields = new GalaxySettings();
         private readonly Dictionary<string, string> volumeInputs = new Dictionary<string, string>();
         private bool showVolumeOptions = false;
-        private Vector2 configScroll = Vector2.zero;
 
         /// <summary>
         /// Position for the scrollbar of the config value list.
@@ -113,13 +108,16 @@ namespace GalacticDisk
         public void OnClick()
         {
             if (!showWindow) return;
+            if(!IsUsableScene())filePicker.Close();
 
             float width = Mathf.Min(560f, Mathf.Max(160f, Screen.width - 30f));
             float height = Mathf.Min(560f, Mathf.Max(120f, Screen.height - 30f));
             windowRect.width = width; windowRect.height = height;
             windowRect.x = Mathf.Clamp(windowRect.x, 0f, Mathf.Max(0f, Screen.width - width));
             windowRect.y = Mathf.Clamp(windowRect.y, 0f, Mathf.Max(0f, Screen.height - height));
+            bool enabled=GUI.enabled;GUI.enabled=enabled&&!filePicker.IsOpen;
             windowRect = GUILayout.Window(985123, windowRect, DrawWindow, "Galactic Disk Config", GUILayout.Width(width), GUILayout.Height(height));
+            GUI.enabled=enabled;filePicker.Draw();
         }
 
         public bool IsVisible => showWindow;
@@ -127,6 +125,8 @@ namespace GalacticDisk
         public void SetVisible(bool visible)
         {
             showWindow = visible;
+            if(!visible)filePicker.Close();
+            else try{ConfigFiles.EnsureDirectory();}catch(Exception e){Warn("could not create SavedConfigs: "+e.Message);}
         }
 
         private static bool IsUsableScene()
@@ -145,7 +145,7 @@ namespace GalacticDisk
             return result;
         }
 
-        // A clickable section header that toggles a bool — used to fold groups
+        // A clickable section header that toggles a bool â€” used to fold groups
         // of fields away so the window doesn't have to show everything at once.
         private static bool Foldout(string label, bool expanded)
         {
@@ -170,7 +170,6 @@ namespace GalacticDisk
                 return;
             }
 
-            EnsureConfigText();
             GUILayout.Label(isRing ? "Ring Config (edit values here)" : "Galaxy Config (edit values here)", GUILayout.Height(20f));
             bool nextRing = GUILayout.Toolbar(isRing ? 1 : 0, new[] { "Galaxy", "Ring" }) == 1;
             if (nextRing != isRing) enableDistantDots = !nextRing;
@@ -189,10 +188,9 @@ namespace GalacticDisk
             }
 
             GUILayout.Space(10f);
-            GUILayout.Label("Text edits update fields. Save to config copies fields into the text.");
-            GUILayout.Label("Apply rebuilds from the fields. Save the .cfg file manually.");
+            GUILayout.Label("Save writes a .cfg snapshot. Load fills these fields; Apply updates the disk.");
 
-            fieldsScroll = GUILayout.BeginScrollView(fieldsScroll, false, true, GUILayout.Height(Mathf.Clamp(Screen.height - 540f, 80f, 240f)));
+            fieldsScroll = GUILayout.BeginScrollView(fieldsScroll, false, true, GUILayout.Height(Mathf.Clamp(windowRect.height - 240f, 80f, 320f)));
 
             GUILayout.Space(10f);
             showBasic = Foldout("Basic", showBasic);
@@ -344,7 +342,7 @@ namespace GalacticDisk
 
             GUILayout.Space(10f);
 
-            // Body selector — cycles through whatever bodies are currently loaded,
+            // Body selector â€” cycles through whatever bodies are currently loaded,
             // in whatever order FlightGlobals.Bodies happens to have them in.
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("<", GUILayout.Width(30f)))
@@ -361,14 +359,15 @@ namespace GalacticDisk
             GUILayout.Space(10f);
 
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Save to config"))
+            if (GUILayout.Button("Save"))
             {
                 SaveToConfig();
             }
             if (GUILayout.Button("Load"))
             {
-                LoadSelectedDisk();
+                filePicker.Open(path=>LoadConfigFile(path)?null:operationMessage);
             }
+            if(GUILayout.Button("Load from internal"))LoadConfigFile(ConfigFiles.InternalPath);
             if (GUILayout.Button("Apply"))
             {
                 Apply();
@@ -383,20 +382,6 @@ namespace GalacticDisk
             GUILayout.Space(10f);
             RefreshEditorDiagnostics();
             DrawEditorDiagnostics();
-            var configStyle = new GUIStyle(GUI.skin.textArea) { wordWrap = false, fixedWidth = 0f, fixedHeight = 0f };
-            Vector2 contentSize = configStyle.CalcSize(new GUIContent(configText + "\n"));
-            configScroll = GUILayout.BeginScrollView(configScroll, false, true, GUILayout.Height(160f));
-            string edited = GUILayout.TextArea(configText, configStyle,
-                GUILayout.Width(Mathf.Max(Mathf.Max(80f, windowRect.width - 70f), contentSize.x)),
-                GUILayout.Height(Mathf.Max(150f, contentSize.y)));
-            if (edited != configText) EditConfigText(edited);
-            GUILayout.EndScrollView();
-            if (GUILayout.Button("Copy to clipboard"))
-            {
-                GUIUtility.systemCopyBuffer = configText;
-                operationMessage = "Config copied to clipboard.";
-            }
-
             GUILayout.EndScrollView();
             GUILayout.EndVertical();
 
@@ -476,81 +461,49 @@ namespace GalacticDisk
             return values;
         }
 
-        private void EnsureConfigText()
+        private void Warn(string message)
         {
-            if (configInitialized) return;
-            configInitialized = true;
-            StringBuilder text = new StringBuilder((isRing ? RingConfig.NodeName : "GalacticDiskDefinition") + "\n{\n");
-            foreach (KeyValuePair<string,string> entry in CaptureFieldValues())
-                text.Append("    ").Append(entry.Key).Append(" = ").Append(entry.Value).Append('\n');
-            if (!isRing && physicalFields != null) text.Append(physicalFields.Export());
-            configText = text.Append('}').ToString();
+            operationMessage="Warning: "+message;
+            Debug.LogWarning("[GalacticDisk] "+message);
         }
-
-        private void EditConfigText(string edited)
+        private bool LoadConfigFile(string path)
         {
-            configInitialized = true;
-            configText = edited;
-            operationMessage = "";
-            textValidation = ConfigEditor.Read(configText);
-            lastConfigText = configText;
-            if (textValidation.IsValid)
-            {
-                int index = FlightGlobals.Bodies.FindIndex(body => body != null && body.name == textValidation.config.planet);
-                if (index >= 0) selectedBodyIndex = index;
-                PopulateFieldsFromConfig(textValidation.config);
-            }
-            lastFieldFingerprint = null;
             RefreshEditorDiagnostics();
+            try
+            {
+                var result=ConfigFiles.Read(path);
+                if(!result.IsValid){Warn("could not load '"+path+"': invalid config. "+string.Join("; ",result.errors.ToArray()));return false;}
+                int index=FlightGlobals.Bodies==null?-1:FlightGlobals.Bodies.FindIndex(body=>body!=null&&body.name==result.config.planet);
+                if(index<0){Warn("could not load '"+path+"': parent body is not available: "+result.config.planet);return false;}
+                PopulateFieldsFromConfig(result.config);selectedBodyIndex=index;
+                loadWarnings.Clear();loadWarnings.AddRange(result.warnings);RefreshEditorDiagnostics();
+                operationMessage="Loaded "+path+". Apply to update the disk.";return true;
+            }
+            catch(Exception e){Warn("could not load '"+path+"': "+e.Message);return false;}
         }
-
         private bool SaveToConfig()
         {
-            EnsureConfigText();
             RefreshEditorDiagnostics();
-            if (!fieldValidation.IsValid)
+            if(!fieldValidation.IsValid){Warn("could not save: the fields contain invalid values. "+string.Join("; ",fieldValidation.errors.ToArray()));return false;}
+            try
             {
-                operationMessage = "Error: fields contain invalid values; the config text was preserved.";
-                return false;
+                string path=ConfigFiles.Save(GenerateConfigText(fieldValidation.config,GetSelectedBody()?.name??""),DateTime.Now);
+                operationMessage="Saved "+path;return true;
             }
-            configText = GenerateConfigText(fieldValidation.config, GetSelectedBody()?.name ?? "");
-            lastConfigText = null;
-            operationMessage = "Fields saved to the config text. Save the .cfg file manually.";
-            RefreshEditorDiagnostics();
-            return true;
+            catch(Exception e){Warn("could not save config: "+e.Message);return false;}
         }
-
         private void RefreshEditorDiagnostics()
         {
-            EnsureConfigText();
-            bool changed = false;
-            if (lastConfigText != configText || textValidation == null)
-            {
-                textValidation = ConfigEditor.Read(configText);
-                lastConfigText = configText; changed = true;
-            }
-            Dictionary<string,string> inputs = CaptureFieldValues();
-            StringBuilder fingerprint = new StringBuilder(isRing ? "Ring\n" : "Galaxy\n");
-            foreach (KeyValuePair<string,string> entry in inputs)
-                fingerprint.Append(entry.Key).Append('=').Append(entry.Value).Append('\n');
-            if (!isRing && physicalFields != null) fingerprint.Append(physicalFields.Export());
-            string current = fingerprint.ToString();
-            if (lastFieldFingerprint != current || fieldValidation == null)
-            {
-                if (lastFieldFingerprint != null) operationMessage = "";
-                fieldValidation = ConfigEditor.ReadValues(isRing, inputs, true, physical: isRing ? null : physicalFields);
-                lastFieldFingerprint = current; changed = true;
-            }
-            if (!changed) return;
-            editorErrors.Clear(); editorWarnings.Clear();
-            foreach (string error in textValidation.errors) editorErrors.Add("Config: " + error);
-            foreach (string error in fieldValidation.errors) editorErrors.Add("Fields: " + error);
-            foreach (string warning in textValidation.warnings) editorWarnings.Add(warning);
-            foreach (string warning in fieldValidation.warnings)
-                if (!editorWarnings.Contains(warning)) editorWarnings.Add(warning);
-            if (textValidation.IsValid && fieldValidation.IsValid)
-                foreach (string difference in ConfigEditor.Differences(fieldValidation.config, textValidation.config))
-                    editorWarnings.Add("Fields/config mismatch: " + difference);
+            Dictionary<string,string> inputs=CaptureFieldValues();
+            var fingerprint=new StringBuilder(isRing?"Ring\n":"Galaxy\n");
+            foreach(var entry in inputs)fingerprint.Append(entry.Key).Append('=').Append(entry.Value).Append('\n');
+            if(!isRing&&physicalFields!=null)fingerprint.Append(physicalFields.Export());
+            string current=fingerprint.ToString();
+            if(lastFieldFingerprint==current&&fieldValidation!=null)return;
+            if(lastFieldFingerprint!=null)operationMessage="";
+            fieldValidation=ConfigEditor.ReadValues(isRing,inputs,true,physical:isRing?null:physicalFields);lastFieldFingerprint=current;
+            editorErrors.Clear();editorWarnings.Clear();editorErrors.AddRange(fieldValidation.errors);editorWarnings.AddRange(loadWarnings);
+            foreach(string warning in fieldValidation.warnings)if(!editorWarnings.Contains(warning))editorWarnings.Add(warning);
         }
 
         private void DrawEditorDiagnostics()
@@ -564,7 +517,7 @@ namespace GalacticDisk
             };
             if (operationMessage.Length > 0)
             {
-                GUI.contentColor = operationMessage.StartsWith("Error:") ? new Color(1f, 0.45f, 0.4f) : previous;
+                GUI.contentColor = (operationMessage.StartsWith("Error:")||operationMessage.StartsWith("Warning:")) ? new Color(1f, 0.45f, 0.4f) : previous;
                 GUILayout.Label(operationMessage, style);
             }
             GUI.contentColor = new Color(1f, 0.45f, 0.4f);
@@ -575,7 +528,7 @@ namespace GalacticDisk
                 GUILayout.Label("Warning: " + warning, style);
             GUI.contentColor = previous;
             if (count == 0)
-                GUILayout.Label("Fields and config match.", style);
+                GUILayout.Label("Fields are valid.", style);
             GUILayout.EndScrollView();
         }
 
@@ -636,8 +589,8 @@ namespace GalacticDisk
                 "}";
         }
 
-        // Fills every editable field from an existing config — the reverse of
-        // BuildConfigFromFields — so "Load" can pull a disk's current values in
+        // Fills every editable field from an existing config â€” the reverse of
+        // BuildConfigFromFields â€” so "Load" can pull a disk's current values in
         // instead of the user re-typing everything from scratch.
         private PhysicalGalaxyConfig physicalFields;
         private void PopulateFieldsFromConfig(GalaxyConfig cfg)
@@ -724,31 +677,8 @@ namespace GalacticDisk
             texturePath = cfg.texturePath;
         }
 
-        // Reads the selected body's currently-applied disk config, if it has one,
-        // into the fields. Does nothing (and leaves fields untouched) if the body
-        // has no disk yet — there's nothing to load in that case.
-        private void LoadSelectedDisk()
-        {
-            if(GalacticDiskGenerator.IsDefinitionLoading){operationMessage=GalacticDiskGenerator.LoadingStatus;return;}
-            CelestialBody body = GetSelectedBody();
-            if (body == null) return;
-
-            GalaxyConfig cfg = GalacticDiskGenerator.GetConfig(body.name);
-            if (cfg == null)
-            {
-                operationMessage = $"Warning: {body.name} has no disk to load. The config text was preserved.";
-                return;
-            }
-
-            PopulateFieldsFromConfig(cfg);
-            configInitialized = true;
-            configText = GenerateConfigText(cfg, body.name);
-            lastConfigText = null;
-            operationMessage = "Loaded the selected disk into the fields and config text.";
-        }
-
         // Replaces the selected body's disk in place with the current field
-        // values — creates one if it doesn't have one yet. No more temporary
+        // values â€” creates one if it doesn't have one yet. No more temporary
         // preview objects; this is the real disk, updated live.
         private void Apply()
         {
@@ -757,9 +687,9 @@ namespace GalacticDisk
             if (body == null) return;
 
             RefreshEditorDiagnostics();
-            if (!fieldValidation.IsValid || !textValidation.IsValid)
+            if (!fieldValidation.IsValid)
             {
-                operationMessage = "Error: fix the field/config errors before applying, or save valid fields to config.";
+                operationMessage = "Error: fix the field errors before applying.";
                 return;
             }
             GalaxyConfig cfg = fieldValidation.config;

@@ -85,6 +85,18 @@ public class ConfigNode
         return root;
     }
 }
+[Flags] public enum ControlTypes {All=1}
+public static class InputLockManager
+{
+    public static readonly HashSet<string> locks=new HashSet<string>();
+    public static void SetControlLock(ControlTypes controls,string name){locks.Add(name);}
+    public static void RemoveControlLock(string name){locks.Remove(name);}
+}
+public class UrlDir
+{
+    public class UrlFile {public string url;}
+    public class UrlConfig {public ConfigNode config;public UrlFile parent;}
+}
 public class GameDatabase
 {
     public bool ready=true;
@@ -92,6 +104,14 @@ public class GameDatabase
     public static GameDatabase Instance = new GameDatabase();
     public readonly List<ConfigNode> nodes = new List<ConfigNode>();
     public ConfigNode[] GetConfigNodes(string name) { return nodes.FindAll(node => node.name == name).ToArray(); }
+    public readonly List<UrlDir.UrlConfig> sources=new List<UrlDir.UrlConfig>();
+    public UrlDir.UrlConfig[] GetConfigs(string name)
+    {
+        var result=new List<UrlDir.UrlConfig>();
+        foreach(var node in nodes)if(node.name==name)result.Add(new UrlDir.UrlConfig{config=node,parent=new UrlDir.UrlFile{url="OtherMod/Definition"}});
+        foreach(var source in sources)if(source.config.name==name)result.Add(source);
+        return result.ToArray();
+    }
     public Texture2D GetTexture(string path, bool normal) { return null; }
 }
 public class LoadingSystem:MonoBehaviour
